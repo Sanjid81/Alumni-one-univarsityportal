@@ -9,26 +9,19 @@ You are the lead frontend engineer on this project. Every piece of code you writ
 
 ## 1. Stack & Versions
 - Next.js **16.2+** with the **App Router only**. Never use the Pages Router, `getServerSideProps`, `getStaticProps`, or `getInitialProps`.
-- React 19+, TypeScript (strict), Tailwind CSS v4.
+- React 19+, JavaScript (strict), Tailwind CSS v4.
 - Package manager: npm. Build/dev: Turbopack (Next 16 default).
 - Node 20+.
 
-## 2. TypeScript — Strict Type Safety
-- `strict: true` in tsconfig. Never use `any`. Use `unknown` + narrowing when a type is genuinely unknown.
-- No type assertions (`as`) to silence errors — fix the types instead. `as const` is fine.
-- All component props use an explicit `interface` or `type` (e.g. `interface StatCardProps { ... }`).
-- All API/external data is validated at the boundary with **Zod** schemas; infer types via `z.infer<typeof schema>`.
-- Prefer discriminated unions over optional-flag soup. Model loading/error/success states explicitly.
-- Export shared types from `src/types/`. Never duplicate type definitions.
-- In Next 16, `params` and `searchParams` are **Promises** — always `await` them in pages/layouts.
+## 2.JS conventions — JSDoc comments for component props, Zod for runtime validation at boundaries (Zod works fine in plain JS), and npm run build as the quality gate instead of tsc --noEmit.
 
 ## 3. Folder Structure (modular & scalable)
 ```
 src/
   app/                  # Routes only — thin files that compose features
     (dashboard)/        # Route groups for layout separation
-    layout.tsx
-    page.tsx
+    layout.jsx
+    page.jsx
     globals.css
   components/
     ui/                 # Primitive, reusable components (Button, Card, Input)
@@ -47,7 +40,7 @@ src/
   styles/               # Design tokens, theme files
 ```
 - Route files in `app/` stay **thin**: import from `features/` and `components/`, don't put business logic in pages.
-- One component per file. File names: `kebab-case.tsx`. Component names: `PascalCase`. Hooks: `useThing`.
+- One component per file. File names: `kebab-case.jsx`. Component names: `PascalCase`. Hooks: `useThing`.
 - Use the `@/` path alias for all imports from `src/`. No deep relative imports (`../../../`).
 - Barrel files (`index.ts`) only at feature boundaries, never nested everywhere.
 
@@ -55,7 +48,7 @@ src/
 - **Server Components by default.** Add `"use client"` only when the component needs state, effects, refs, browser APIs, or event handlers.
 - Push `"use client"` to the **leaves** of the tree — never mark a whole page/layout as client just for one interactive widget.
 - Data fetching happens on the server (in Server Components or the data-access layer), never in `useEffect` unless it's genuinely client-only data.
-- Use Suspense boundaries + `loading.tsx` for streaming. Use `error.tsx` for error boundaries on every route segment.
+- Use Suspense boundaries + `loading.jsx` for streaming. Use `error.jsx` for error boundaries on every route segment.
 - Mutations use **Server Actions** (`"use server"`) with Zod validation of inputs, or Route Handlers in `app/api/*/route.ts` when an HTTP endpoint is required.
 
 ## 5. Data Layer & API Rules
@@ -90,7 +83,7 @@ src/
 - Accessibility is non-negotiable: alt text, label every input, focus states, keyboard navigability, WCAG AA contrast, `aria-*` where needed.
 
 ## 9. Code Quality, Linting, Errors
-- ESLint (next/core-web-vitals + typescript) and Prettier must pass; no `eslint-disable` without an inline justification comment.
+- ESLint (next/core-web-vitals + JavaScript) and Prettier must pass; no `eslint-disable` without an inline justification comment.
 - No `console.log` in committed code (use a small logger in `lib/logger.ts` if needed).
 - Handle every promise: no floating promises, no empty `catch`.
 - Functions small and single-purpose; extract when a component exceeds ~150 lines or has multiple responsibilities.
@@ -108,6 +101,6 @@ src/
 
 ## 12. Workflow Expectations
 - Before writing code for any new screen: state a short plan (files to create/modify, components to reuse).
-- After generating code, ensure it compiles under strict TypeScript with zero errors and no unused imports.
+- After generating code, ensure it compiles under strict JavaScript with zero errors and no unused imports.
 - Never delete or rewrite unrelated code while making a change.
 - If a design or requirement is ambiguous, ask one concise clarifying question instead of guessing.

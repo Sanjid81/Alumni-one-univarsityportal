@@ -22,14 +22,14 @@ Before writing any code, output a short plan:
 ## Step 2 — Reuse, then build primitives
 - Search `components/ui/` and `components/layout/` first. Extend existing components with props/variants instead of creating near-duplicates.
 - Only create a new primitive if nothing existing can be reasonably extended.
-- The shared Sidebar/Topbar shell lives in the `(dashboard)` route group `layout.tsx` — never re-implement or re-import it per page.
+- The shared Sidebar/Topbar shell lives in the `(dashboard)` route group `layout.jsx` — never re-implement or re-import it per page.
 
 ## Step 3 — Assemble the page
 - Create the route under the appropriate route group with a sensible kebab-case URL.
 - Page file stays thin: composition only. Feature logic, types, and mock data go in `features/<domain>/`.
 - Mock/placeholder data must be typed via interfaces in `features/<domain>/types.ts` — no inline magic strings for repeated data.
 - Server Components by default; `"use client"` only on interactive leaves.
-- Add `loading.tsx` (skeleton) and rely on the segment's `error.tsx`.
+- Add `loading.jsx` (skeleton) and rely on the segment's `error.jsx`.
 
 ## Step 4 — Fidelity & quality gates
 - Match Figma faithfully: exact spacing, font size/weight, colors, radii. Do not approximate.

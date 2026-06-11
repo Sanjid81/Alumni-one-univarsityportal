@@ -42,9 +42,8 @@ yarn-error.log*
 # vercel
 .vercel
 
-# typescript
+# typescript / legacy
 *.tsbuildinfo
-next-env.d.ts
 
 # tooling caches
 .eslintcache
