@@ -1,9 +1,13 @@
 import { Download, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { SidebarToggle } from "@/components/layout/sidebar-toggle";
 export function AcademicsHeader() {
     return (<header className="flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex flex-col gap-2.5">
-        <h1 className="text-title-1 text-gray-10">Academics Management</h1>
+        <div className="flex items-center">
+          <SidebarToggle />
+          <h1 className="text-title-1 text-gray-10">Academics Management</h1>
+        </div>
         <p className="text-body-1 text-gray-5">
           Sustaining the legacy of your institutional pedigree.
         </p>

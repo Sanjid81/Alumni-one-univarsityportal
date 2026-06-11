@@ -6,14 +6,22 @@
 
 "use client";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Calendar, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FormSection, PickerField, TextField, } from "@/components/ui/form-field";
 import { ToggleRow } from "@/components/ui/toggle";
 export function SettingsFormPanel({ initialForm, notificationToggles, }) {
+    const router = useRouter();
     const [form, setForm] = useState(initialForm);
     function updateField(key, value) {
         setForm((current) => ({ ...current, [key]: value }));
+    }
+    function handleSave() {
+        alert("Settings saved successfully!");
+    }
+    function handleCancel() {
+        router.push("/");
     }
     return (<div className="rounded-md bg-white p-8">
       <div className="flex flex-col gap-5 xl:flex-row xl:items-stretch xl:justify-between">
@@ -47,10 +55,10 @@ export function SettingsFormPanel({ initialForm, notificationToggles, }) {
           </div>
 
           <div className="flex items-center justify-between gap-4">
-            <button type="button" className="inline-flex items-center justify-center rounded-md border border-border bg-white px-4 py-3 text-button-1 text-gray-10 transition-colors hover:bg-neutral-grey">
+            <button type="button" onClick={handleCancel} className="inline-flex items-center justify-center rounded-md border border-border bg-white px-4 py-3 text-button-1 text-gray-10 transition-colors hover:bg-neutral-grey">
               Cancel
             </button>
-            <Button type="button">
+            <Button type="button" onClick={handleSave}>
               <Save className="size-icon-md" strokeWidth={1.5}/>
               Save Settings
             </Button>

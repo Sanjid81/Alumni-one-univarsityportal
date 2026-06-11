@@ -117,6 +117,9 @@ body {
   font-weight: 600;
   line-height: 1.1;
   letter-spacing: var(--tracking-tight-3);
+  @media (max-width: 840px) {
+    font-size: 16px;
+  }
 }
 
 @utility text-display-1 {
@@ -166,6 +169,9 @@ body {
   font-weight: 400;
   line-height: 1.2;
   letter-spacing: var(--tracking-tight-1);
+  @media (max-width: 840px) {
+    font-size: 12px;
+  }
 }
 
 @utility text-body-2 {

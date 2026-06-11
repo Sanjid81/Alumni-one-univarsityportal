@@ -6,15 +6,21 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { ArrowLeft, Calendar, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FieldLabel, FormSection, PickerField, SelectField, TextField, } from "@/components/ui/form-field";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
 import { JobCreatePreviewSidebar } from "@/features/careers-hub/components/job-create-preview-sidebar";
 export function JobCreateFormPanel({ initialForm }) {
+    const router = useRouter();
     const [form, setForm] = useState(initialForm);
     function updateField(key, value) {
         setForm((current) => ({ ...current, [key]: value }));
+    }
+    function handlePublish() {
+        alert("Job published successfully!");
+        router.push("/careers-hub");
     }
     return (<div className="flex flex-col gap-5 xl:flex-row xl:items-start">
       <div className="min-w-0 flex-1 rounded-md bg-white p-8">
@@ -84,7 +90,7 @@ export function JobCreateFormPanel({ initialForm }) {
             <Link href="/careers-hub" className="inline-flex items-center justify-center rounded-md border border-border bg-white px-4 py-3 text-button-1 text-gray-10 transition-colors hover:bg-neutral-grey">
               Cancel
             </Link>
-            <Button type="button">
+            <Button type="button" onClick={handlePublish}>
               <Send className="size-icon-md" strokeWidth={1.5}/>
               Publish Job
             </Button>

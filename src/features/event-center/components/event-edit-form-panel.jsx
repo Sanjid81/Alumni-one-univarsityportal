@@ -6,15 +6,21 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { ArrowLeft, Calendar, Clock, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FormSection, PickerField, SelectField, TextField, } from "@/components/ui/form-field";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
 import { EventEditPreviewSidebar } from "@/features/event-center/components/event-edit-preview-sidebar";
 export function EventEditFormPanel({ initialForm }) {
+    const router = useRouter();
     const [form, setForm] = useState(initialForm);
     function updateField(key, value) {
         setForm((current) => ({ ...current, [key]: value }));
+    }
+    function handleSave() {
+        alert("Changes saved successfully!");
+        router.push(`/event-center/${form.id}`);
     }
     return (<div className="flex flex-col gap-5 xl:flex-row xl:items-start">
       <div className="min-w-0 flex-1 rounded-md bg-white p-8">
@@ -83,7 +89,7 @@ export function EventEditFormPanel({ initialForm }) {
             <Link href={`/event-center/${form.id}`} className="inline-flex items-center justify-center rounded-md border border-border bg-white px-4 py-3 text-button-1 text-gray-10 transition-colors hover:bg-neutral-grey">
               Cancel
             </Link>
-            <Button type="button">
+            <Button type="button" onClick={handleSave}>
               <Save className="size-icon-md" strokeWidth={1.5}/>
               Save Changes
             </Button>

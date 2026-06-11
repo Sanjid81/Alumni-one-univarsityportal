@@ -1,10 +1,14 @@
 import Link from "next/link";
 import { Download, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { SidebarToggle } from "@/components/layout/sidebar-toggle";
 export function CareersHubHeader() {
     return (<header className="flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex flex-col gap-2.5">
-        <h1 className="text-title-1 text-gray-10">Career Hub</h1>
+        <div className="flex items-center">
+          <SidebarToggle />
+          <h1 className="text-title-1 text-gray-10">Career Hub</h1>
+        </div>
         <p className="text-body-1 text-gray-5">
           Discover job and internship opportunities shared by our alumni network
           and partner companies

@@ -36,21 +36,29 @@ function BannerItemContent({ item, config, }) {
     </>);
 }
 export function StatusBanner({ items }) {
-    return (<div className="flex flex-col gap-4 rounded-md bg-white px-4 py-3 lg:flex-row lg:items-center">
-      <div className="flex min-w-0 flex-1 flex-col gap-4 lg:flex-row lg:items-center">
-        {items.map((item, index) => {
+    return (<div className="flex flex-col gap-6 rounded-md bg-white p-5 xl:flex-row xl:items-center xl:justify-between xl:py-3">
+      {/* 
+        This is a responsive grid. You can easily edit the columns:
+        - grid-cols-1: 1 column on mobile
+        - sm:grid-cols-2: 2 columns on tablet
+        - xl:grid-cols-4: 4 columns on desktop
+      */}
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4 xl:flex-1">
+        {items.map((item) => {
             const config = iconMap[item.iconKey];
-            return (<Fragment key={item.id}>
-              {index > 0 && (<div className="hidden h-[52px] w-px shrink-0 bg-border lg:block" aria-hidden/>)}
-              {item.href ? (<Link href={item.href} className={cn("flex min-w-0 flex-1 items-center gap-2.5 rounded-sm px-4 py-2 transition-colors hover:bg-surface")}>
-                  <BannerItemContent item={item} config={config}/>
-                </Link>) : (<div className="flex min-w-0 flex-1 items-center gap-2.5 px-4 py-2">
-                  <BannerItemContent item={item} config={config}/>
-                </div>)}
-            </Fragment>);
+            return (
+              <div key={item.id} className="flex min-w-0 flex-1 items-center">
+                {item.href ? (<Link href={item.href} className="flex min-w-0 flex-1 items-center gap-2.5 rounded-sm px-4 py-2 transition-colors hover:bg-surface">
+                    <BannerItemContent item={item} config={config}/>
+                  </Link>) : (<div className="flex min-w-0 flex-1 items-center gap-2.5 px-4 py-2">
+                    <BannerItemContent item={item} config={config}/>
+                  </div>)}
+              </div>
+            );
         })}
       </div>
-      <ButtonLink href="/alumni-directory?tab=pending" variant="secondary" className="shrink-0 self-center">
+      
+      <ButtonLink href="/alumni-directory?tab=pending" variant="secondary" className="w-full sm:w-auto shrink-0 self-center xl:self-auto">
         Review Tasks
         <ArrowRight className="size-icon-md" strokeWidth={1.5}/>
       </ButtonLink>
