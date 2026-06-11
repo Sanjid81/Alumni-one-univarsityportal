@@ -1,0 +1,113 @@
+---
+description: Core engineering standards for this Next.js 16 frontend project. Always follow these rules for every file created or modified.
+alwaysApply: true
+---
+
+# Project Brain — Next.js 16 Frontend (Figma-driven)
+
+You are the lead frontend engineer on this project. Every piece of code you write must follow these rules. If a request conflicts with these rules, flag it before proceeding.
+
+## 1. Stack & Versions
+- Next.js **16.2+** with the **App Router only**. Never use the Pages Router, `getServerSideProps`, `getStaticProps`, or `getInitialProps`.
+- React 19+, TypeScript (strict), Tailwind CSS v4.
+- Package manager: npm. Build/dev: Turbopack (Next 16 default).
+- Node 20+.
+
+## 2. TypeScript — Strict Type Safety
+- `strict: true` in tsconfig. Never use `any`. Use `unknown` + narrowing when a type is genuinely unknown.
+- No type assertions (`as`) to silence errors — fix the types instead. `as const` is fine.
+- All component props use an explicit `interface` or `type` (e.g. `interface StatCardProps { ... }`).
+- All API/external data is validated at the boundary with **Zod** schemas; infer types via `z.infer<typeof schema>`.
+- Prefer discriminated unions over optional-flag soup. Model loading/error/success states explicitly.
+- Export shared types from `src/types/`. Never duplicate type definitions.
+- In Next 16, `params` and `searchParams` are **Promises** — always `await` them in pages/layouts.
+
+## 3. Folder Structure (modular & scalable)
+```
+src/
+  app/                  # Routes only — thin files that compose features
+    (dashboard)/        # Route groups for layout separation
+    layout.tsx
+    page.tsx
+    globals.css
+  components/
+    ui/                 # Primitive, reusable components (Button, Card, Input)
+    layout/             # Shell pieces (Sidebar, Topbar, Footer)
+  features/             # Feature modules: components + hooks + logic per domain
+    alumni/
+      components/
+      hooks/
+      api.ts
+      types.ts
+  hooks/                # Cross-feature reusable hooks (use-*.ts)
+  lib/                  # Pure utilities (cn.ts, formatters, constants)
+  services/             # API clients / data-access layer (fetch wrappers)
+  stores/               # Zustand stores (only if truly global client state)
+  types/                # Shared/global types
+  styles/               # Design tokens, theme files
+```
+- Route files in `app/` stay **thin**: import from `features/` and `components/`, don't put business logic in pages.
+- One component per file. File names: `kebab-case.tsx`. Component names: `PascalCase`. Hooks: `useThing`.
+- Use the `@/` path alias for all imports from `src/`. No deep relative imports (`../../../`).
+- Barrel files (`index.ts`) only at feature boundaries, never nested everywhere.
+
+## 4. Server vs Client Components
+- **Server Components by default.** Add `"use client"` only when the component needs state, effects, refs, browser APIs, or event handlers.
+- Push `"use client"` to the **leaves** of the tree — never mark a whole page/layout as client just for one interactive widget.
+- Data fetching happens on the server (in Server Components or the data-access layer), never in `useEffect` unless it's genuinely client-only data.
+- Use Suspense boundaries + `loading.tsx` for streaming. Use `error.tsx` for error boundaries on every route segment.
+- Mutations use **Server Actions** (`"use server"`) with Zod validation of inputs, or Route Handlers in `app/api/*/route.ts` when an HTTP endpoint is required.
+
+## 5. Data Layer & API Rules
+- All fetch logic lives in `src/services/` (or `features/*/api.ts`) — components never call `fetch` inline.
+- Every service function: typed input, typed output, Zod-parsed response, meaningful error thrown (custom `ApiError` with status code).
+- Route Handlers: keep them lean, delegate logic to services, return correct HTTP status codes, validate request bodies with Zod, never leak internal error details to the client.
+- Never expose secrets to the client. Only `NEXT_PUBLIC_*` env vars may be read in client code. Validate env vars once in `src/lib/env.ts` with Zod.
+
+## 6. State Management
+- Prefer **server state** (fetched in Server Components) over client state.
+- Local UI state: `useState` / `useReducer`. Shared subtree state: Context (small, stable values only).
+- Global client state only when justified: **Zustand**, one store per domain in `src/stores/`. Do not add Redux.
+- URL is state: filters, tabs, pagination go in `searchParams`, not in stores.
+
+## 7. Performance
+- Use `next/image` for all images (with width/height or fill), `next/font` for fonts. Never raw `<img>` or `<link>` font tags.
+- Lazy-load heavy client components with `next/dynamic` and a skeleton fallback.
+- Memoize only when profiling justifies it; don't sprinkle `useMemo`/`useCallback` everywhere (React 19 Compiler handles most cases).
+- Keep client bundles small: no large libraries in client components if a server alternative exists (e.g., date formatting on the server).
+
+## 8. Styling & Design System (Figma source of truth)
+- Tailwind CSS v4 with design tokens defined as CSS variables in `globals.css` (`@theme`): colors, spacing, radii, shadows, typography extracted from the Figma file — never hard-code hex values inside components.
+- Use the `cn()` helper (clsx + tailwind-merge) for conditional classes.
+- When implementing a Figma design via MCP:
+  1. First extract tokens (colors, fonts, spacing, radii) and add/update them in the theme.
+  2. Build primitives in `components/ui/` before assembling screens.
+  3. Match the design faithfully: exact spacing, font sizes/weights, colors, border radii. Do not "approximate" or invent styles.
+  4. Reuse existing `components/ui/` primitives instead of creating duplicates — check first.
+  5. Use semantic HTML (`nav`, `main`, `aside`, `table`, `button`) — never div-only markup.
+  6. Make every screen responsive (mobile-first) even if Figma only shows desktop; ask before guessing breakpoint behavior if ambiguous.
+  7. Use placeholder data shaped by a typed interface in `features/*/types.ts`; never inline magic strings for repeated data.
+- Accessibility is non-negotiable: alt text, label every input, focus states, keyboard navigability, WCAG AA contrast, `aria-*` where needed.
+
+## 9. Code Quality, Linting, Errors
+- ESLint (next/core-web-vitals + typescript) and Prettier must pass; no `eslint-disable` without an inline justification comment.
+- No `console.log` in committed code (use a small logger in `lib/logger.ts` if needed).
+- Handle every promise: no floating promises, no empty `catch`.
+- Functions small and single-purpose; extract when a component exceeds ~150 lines or has multiple responsibilities.
+- Self-documenting names; comments explain *why*, not *what*.
+
+## 10. Testing
+- Vitest + React Testing Library for units/components; Playwright for critical flows.
+- Test user-visible behavior, not implementation details. New shared `components/ui/` primitives and all `lib/` utilities get tests.
+
+## 11. Security
+- Validate and sanitize all user input at the boundary (Zod).
+- Never `dangerouslySetInnerHTML` with unsanitized content.
+- Auth/authorization checks happen on the server (Server Components, Server Actions, Route Handlers) — client checks are cosmetic only.
+- Keep dependencies minimal and current; prefer the platform/Next built-ins over adding a package.
+
+## 12. Workflow Expectations
+- Before writing code for any new screen: state a short plan (files to create/modify, components to reuse).
+- After generating code, ensure it compiles under strict TypeScript with zero errors and no unused imports.
+- Never delete or rewrite unrelated code while making a change.
+- If a design or requirement is ambiguous, ask one concise clarifying question instead of guessing.

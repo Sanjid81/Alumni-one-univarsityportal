@@ -1,0 +1,41 @@
+---
+description: Workflow to follow whenever implementing a screen/page/component from a Figma link or Figma MCP data. Apply this for every "Implement this design from Figma" request.
+alwaysApply: false
+---
+
+# Figma Page Implementation Workflow
+
+Follow these steps in order for every Figma design implementation request.
+
+## Step 0 — Plan before code
+Before writing any code, output a short plan:
+- The route/URL this page will live at under `src/app/`
+- Which existing `components/ui/` primitives and `components/layout/` shell pieces will be reused
+- Which existing design tokens from `globals.css` apply
+- Which NEW components/tokens this design genuinely requires (and why existing ones don't cover them)
+
+## Step 1 — Tokens
+- Compare the design's colors, typography, spacing, and radii against the existing tokens in `globals.css`.
+- Only add tokens that are genuinely new. Never add near-duplicates (e.g., a color one shade off an existing token) — use the existing canonical token and note the discrepancy.
+- Never hard-code hex values, px font sizes, or magic spacing in components.
+
+## Step 2 — Reuse, then build primitives
+- Search `components/ui/` and `components/layout/` first. Extend existing components with props/variants instead of creating near-duplicates.
+- Only create a new primitive if nothing existing can be reasonably extended.
+- The shared Sidebar/Topbar shell lives in the `(dashboard)` route group `layout.tsx` — never re-implement or re-import it per page.
+
+## Step 3 — Assemble the page
+- Create the route under the appropriate route group with a sensible kebab-case URL.
+- Page file stays thin: composition only. Feature logic, types, and mock data go in `features/<domain>/`.
+- Mock/placeholder data must be typed via interfaces in `features/<domain>/types.ts` — no inline magic strings for repeated data.
+- Server Components by default; `"use client"` only on interactive leaves.
+- Add `loading.tsx` (skeleton) and rely on the segment's `error.tsx`.
+
+## Step 4 — Fidelity & quality gates
+- Match Figma faithfully: exact spacing, font size/weight, colors, radii. Do not approximate.
+- Semantic HTML, labeled inputs, alt text, focus states, keyboard navigation.
+- Responsive (mobile-first) even if Figma shows only desktop; ask one concise question if breakpoint behavior is ambiguous.
+- `tsc --noEmit` and ESLint must pass with zero errors and no unused imports.
+
+## Step 5 — Summary
+After implementation, output: files created/modified, components reused vs newly created, tokens added, and anything ambiguous that was assumed.
