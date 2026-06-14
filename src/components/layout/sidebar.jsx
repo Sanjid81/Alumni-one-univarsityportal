@@ -39,7 +39,7 @@ export function Sidebar({ navSections, isOpen, onClose }) {
       )}
 
       <aside className={cn(
-        "flex h-full w-[280px] shrink-0 flex-col bg-surface pb-6 pl-4 transition-transform duration-300",
+        "flex h-full w-[280px] shrink-0 flex-col bg-surface pb-4 pl-4 transition-transform duration-300",
         "fixed inset-y-0 left-0 z-50 lg:static lg:translate-x-0 border-r border-border/40 lg:border-none",
         isOpen ? "translate-x-0" : "-translate-x-full"
       )}>
@@ -64,11 +64,11 @@ export function Sidebar({ navSections, isOpen, onClose }) {
 
         <hr className="mb-4 border-border mr-4"/>
 
-        <nav className="flex flex-1 flex-col gap-4 pr-4">
+        <nav className="flex flex-1 flex-col gap-4 pr-4 overflow-y-auto">
           {navSections.map((section) => (<NavSectionList key={section.title} section={section}/>))}
         </nav>
 
-        <div className="mr-4 mt-4 flex items-center gap-3 rounded-md border border-border bg-white p-3">
+        <div className="mr-4 mt-auto flex items-center gap-3 rounded-md border border-border bg-white p-3">
           <div className="relative size-10 shrink-0">
             <Image src="/images/admin-avatar.png" alt="University Admin profile" fill className="rounded-full object-cover"/>
             <span className="absolute bottom-0 right-0 size-2.5 rounded-full border-2 border-white bg-accent-green" aria-label="Online"/>

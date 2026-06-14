@@ -28,9 +28,9 @@ export function DashboardShell({ children, navSections }) {
     }, []);
 
 
-    return (<div className="flex min-h-screen bg-surface">
+    return (<div className="flex h-screen w-screen overflow-hidden bg-surface">
       <Sidebar navSections={navSections} isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)}/>
-      <main className="flex-1 overflow-x-hidden">
+      <main className="flex-1 overflow-y-auto overflow-x-hidden">
         {children}
       </main>
     </div>);
