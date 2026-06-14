@@ -11,7 +11,7 @@ export async function SpaceManagementPage() {
     ]);
     return (<div className="flex flex-col gap-6 pb-6">
       <SpaceManagementHeader />
-      <div className="flex flex-col gap-5 px-6">
+      <div className="flex flex-col gap-5 px-2 sm:px-6">
         <SpaceStatCardsRow stats={stats}/>
         <ClientBoundary>
           <SpacesGrid tabs={tabs} spaces={spaces}/>

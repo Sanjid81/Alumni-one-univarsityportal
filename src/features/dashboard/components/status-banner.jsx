@@ -48,9 +48,9 @@ export function StatusBanner({ items }) {
             const config = iconMap[item.iconKey];
             return (
               <div key={item.id} className="flex min-w-0 flex-1 items-center">
-                {item.href ? (<Link href={item.href} className="flex min-w-0 flex-1 items-center gap-2.5 rounded-sm px-4 py-2 transition-colors hover:bg-surface">
+                {item.href ? (<Link href={item.href} className="flex min-w-0 flex-1 items-center gap-2.5 rounded-sm sm:px-4 py-2 transition-colors hover:bg-surface">
                     <BannerItemContent item={item} config={config}/>
-                  </Link>) : (<div className="flex min-w-0 flex-1 items-center gap-2.5 px-4 py-2">
+                  </Link>) : (<div className="flex min-w-0 flex-1 items-center gap-2.5 sm:px-4 py-2">
                     <BannerItemContent item={item} config={config}/>
                   </div>)}
               </div>

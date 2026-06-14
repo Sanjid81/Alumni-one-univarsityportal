@@ -84,10 +84,10 @@ const spaceCardBase = {
     hasNotification: true,
 };
 export const spaces = [
-    { id: "space-1", emblemSrc: "/images/space-emblem-1.png", school: "engineering", ...spaceCardBase },
-    { id: "space-2", emblemSrc: "/images/space-emblem-2.png", school: "business", ...spaceCardBase },
-    { id: "space-3", emblemSrc: "/images/space-emblem-3.png", school: "law", ...spaceCardBase },
-    { id: "space-4", emblemSrc: "/images/space-emblem-1.png", school: "engineering", ...spaceCardBase },
-    { id: "space-5", emblemSrc: "/images/space-emblem-2.png", school: "business", ...spaceCardBase },
-    { id: "space-6", emblemSrc: "/images/space-emblem-3.png", school: "law", ...spaceCardBase },
+    { id: "space-1", emblemSrc: "/images/space-emblem-1.png", school: "engineering", ...spaceCardBase, status: "active" },
+    { id: "space-2", emblemSrc: "/images/space-emblem-2.png", school: "business", ...spaceCardBase, status: "active" },
+    { id: "space-3", emblemSrc: "/images/space-emblem-3.png", school: "law", ...spaceCardBase, status: "inactive" },
+    { id: "space-4", emblemSrc: "/images/space-emblem-1.png", school: "engineering", ...spaceCardBase, status: "active" },
+    { id: "space-5", emblemSrc: "/images/space-emblem-2.png", school: "business", ...spaceCardBase, status: "active" },
+    { id: "space-6", emblemSrc: "/images/space-emblem-3.png", school: "law", ...spaceCardBase, status: "inactive" },
 ];

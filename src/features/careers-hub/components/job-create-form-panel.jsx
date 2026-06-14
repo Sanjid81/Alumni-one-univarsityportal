@@ -12,6 +12,8 @@ import { Button } from "@/components/ui/button";
 import { FieldLabel, FormSection, PickerField, SelectField, TextField, } from "@/components/ui/form-field";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
 import { JobCreatePreviewSidebar } from "@/features/careers-hub/components/job-create-preview-sidebar";
+import Swal from "sweetalert2";
+
 export function JobCreateFormPanel({ initialForm }) {
     const router = useRouter();
     const [form, setForm] = useState(initialForm);
@@ -19,8 +21,15 @@ export function JobCreateFormPanel({ initialForm }) {
         setForm((current) => ({ ...current, [key]: value }));
     }
     function handlePublish() {
-        alert("Job published successfully!");
-        router.push("/careers-hub");
+        Swal.fire({
+            title: "Published!",
+            text: "Job published successfully!",
+            icon: "success",
+            timer: 1500,
+            showConfirmButton: false
+        }).then(() => {
+            router.push("/careers-hub");
+        });
     }
     return (<div className="flex flex-col gap-5 xl:flex-row xl:items-start">
       <div className="min-w-0 flex-1 rounded-md bg-white p-8">

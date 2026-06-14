@@ -12,6 +12,8 @@ import { Button } from "@/components/ui/button";
 import { FormSection, PickerField, SelectField, TextField, } from "@/components/ui/form-field";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
 import { EventEditPreviewSidebar } from "@/features/event-center/components/event-edit-preview-sidebar";
+import Swal from "sweetalert2";
+
 export function EventEditFormPanel({ initialForm }) {
     const router = useRouter();
     const [form, setForm] = useState(initialForm);
@@ -19,8 +21,15 @@ export function EventEditFormPanel({ initialForm }) {
         setForm((current) => ({ ...current, [key]: value }));
     }
     function handleSave() {
-        alert("Changes saved successfully!");
-        router.push(`/event-center/${form.id}`);
+        Swal.fire({
+            title: "Saved!",
+            text: "Changes saved successfully!",
+            icon: "success",
+            timer: 1500,
+            showConfirmButton: false
+        }).then(() => {
+            router.push(`/event-center/${form.id}`);
+        });
     }
     return (<div className="flex flex-col gap-5 xl:flex-row xl:items-start">
       <div className="min-w-0 flex-1 rounded-md bg-white p-8">

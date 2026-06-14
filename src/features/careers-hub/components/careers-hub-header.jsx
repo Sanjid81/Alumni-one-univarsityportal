@@ -1,8 +1,22 @@
+"use client";
+
 import Link from "next/link";
+import Swal from "sweetalert2";
 import { Download, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SidebarToggle } from "@/components/layout/sidebar-toggle";
+
 export function CareersHubHeader() {
+    const handleExportCSV = () => {
+        Swal.fire({
+            title: "Exported!",
+            text: "Jobs CSV exported successfully.",
+            icon: "success",
+            timer: 1500,
+            showConfirmButton: false
+        });
+    };
+
     return (<header className="flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex flex-col gap-2.5">
         <div className="flex items-center">
@@ -15,7 +29,7 @@ export function CareersHubHeader() {
         </p>
       </div>
       <div className="flex shrink-0 items-center gap-3">
-        <Button variant="secondary" className="border bg-white">
+        <Button variant="secondary" className="border bg-white" onClick={handleExportCSV}>
           <Download className="size-icon-md" strokeWidth={1.5}/>
           Export CSV
         </Button>

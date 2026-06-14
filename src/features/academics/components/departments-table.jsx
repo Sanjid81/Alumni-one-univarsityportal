@@ -6,87 +6,155 @@
  */
 
 "use client";
-import { useMemo } from "react";
-import { Filter, MoreHorizontal } from "lucide-react";
+import { useState, useMemo } from "react";
+import { Users, BookOpen, GraduationCap, ChevronRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { DataTable } from "@/components/ui/data-table";
-import { SearchInput } from "@/components/ui/input";
 import { Pagination } from "@/components/ui/pagination";
-import { Tabs } from "@/components/ui/tabs";
-import { isParamValue, useUrlPageParam, useUrlParam, } from "@/hooks/use-url-param";
+import { FilterableGridShell } from "@/components/ui/filterable-grid-shell";
+import { isParamValue, useUrlPageParam, useUrlParam } from "@/hooks/use-url-param";
 import { departmentStatusLabels } from "@/features/academics/types";
-const departmentColumns = [
-    { key: "name", label: "Department Name", cell: (row) => row.name },
-    {
-        key: "headOfDepartment",
-        label: "Head Of Department",
-        cell: (row) => row.headOfDepartment,
-    },
-    { key: "code", label: "Department Code", cell: (row) => row.code },
-    { key: "alumni", label: "Alumni", cell: (row) => row.alumni },
-    {
-        key: "activeStudents",
-        label: "Active Students",
-        cell: (row) => row.activeStudents,
-    },
-    {
-        key: "status",
-        label: "Status",
-        cell: (row) => (<Badge variant={row.status} appearance="pill">
-        {departmentStatusLabels[row.status]}
-      </Badge>),
-    },
-    {
-        key: "action",
-        label: "Action",
-        cell: (row) => (<button type="button" className="flex size-7 items-center justify-center rounded-md border border-border bg-white text-gray-5 hover:text-gray-10" aria-label={`Actions for ${row.name}`}>
-        <MoreHorizontal className="size-icon-md"/>
-      </button>),
-    },
-];
-export function DepartmentsTable({ departments, tabs, pagination, }) {
+import { cn } from "@/lib/cn";
+
+function DepartmentCard({ dept }) {
+    const isActive = dept.status === "active";
+    return (
+        <article className="flex h-full w-full flex-col gap-4 rounded-xl border border-border bg-white p-5 shadow-sm transition-shadow hover:shadow-md duration-200">
+            {/* Logo Row */}
+            <div className="h-8 flex items-center shrink-0">
+                <img
+                    src={dept.emblemSrc || "/images/space-emblem-1.png"}
+                    alt={`${dept.name} emblem`}
+                    className="h-full w-auto object-contain"
+                />
+            </div>
+
+            {/* Title & Info */}
+            <div className="flex flex-col gap-1.5">
+                <h3 className="text-card-title-1 text-gray-10 font-bold tracking-tight leading-snug">{dept.name}</h3>
+                <p className="text-body-3 text-gray-5 line-clamp-2">{dept.description}</p>
+            </div>
+
+            {/* Tags */}
+            <div className="flex items-center gap-2">
+                <span className="inline-flex items-center rounded-[4px] bg-icon-bg-purple px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-accent-purple">
+                    {dept.code}
+                </span>
+                <span className={cn(
+                    "inline-flex items-center rounded-[4px] px-2 py-1 text-[10px] font-bold uppercase tracking-wider",
+                    isActive ? "text-accent-green bg-icon-bg-green" : "text-accent-orange bg-icon-bg-orange"
+                )}>
+                    {isActive ? "APPROVED" : "PENDING"}
+                </span>
+            </div>
+
+            {/* Shaded bottom container wrapping Stats & Button */}
+            <div className="mt-auto flex flex-col gap-4 rounded-xl bg-surface p-3.5 border border-border/20">
+                {/* Stats row */}
+                <div className="grid grid-cols-3 gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                        <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white border border-border/60 shadow-sm">
+                            <Users className="size-4 text-gray-10" strokeWidth={1.5} />
+                        </div>
+                        <div className="flex flex-col min-w-0 leading-tight">
+                            <span className="text-[10px] font-semibold text-gray-5">Students</span>
+                            <span className="text-[13px] font-bold text-gray-10 truncate">{dept.activeStudents}</span>
+                        </div>
+                    </div>
+                    {/* <div className="flex items-center gap-2 min-w-0">
+                        <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white border border-border/60 shadow-sm">
+                            <BookOpen className="size-4 text-gray-10" strokeWidth={1.5} />
+                        </div>
+                        <div className="flex flex-col min-w-0 leading-tight">
+                            <span className="text-[10px] font-semibold text-gray-5">Courses</span>
+                            <span className="text-[13px] font-bold text-gray-10 truncate">{dept.courses}</span>
+                        </div>
+                    </div> */}
+                    <div className="flex items-center gap-2 min-w-0">
+                        <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white border border-border/60 shadow-sm">
+                            <GraduationCap className="size-4 text-gray-10" strokeWidth={1.5} />
+                        </div>
+                        <div className="flex flex-col min-w-0 leading-tight">
+                            <span className="text-[10px] font-semibold text-gray-5">Faculty</span>
+                            <span className="text-[13px] font-bold text-gray-10 truncate">{dept.faculty}</span>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Manage button */}
+                <button
+                    type="button"
+                    className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-border bg-white px-4 py-2.5 text-button-1 text-gray-10 transition-colors hover:bg-neutral-grey cursor-pointer shadow-sm"
+                >
+                    <span className="text-[13px] font-semibold">Manage Department</span>
+                    <ChevronRight className="size-4 shrink-0 text-gray-10" strokeWidth={1.5} />
+                </button>
+            </div>
+        </article>
+    );
+}
+
+export function DepartmentsTable({ departments, tabs, pagination }) {
     const [activeTabRaw, setActiveTabRaw] = useUrlParam("tab", "departments");
     const [search, setSearch] = useUrlParam("q", "");
     const [currentPage, setCurrentPage] = useUrlPageParam("page", 1);
+
     const tabValues = tabs.map((tab) => tab.value);
-    const activeTab = isParamValue(activeTabRaw, tabValues)
-        ? activeTabRaw
-        : "departments";
+    const activeTab = isParamValue(activeTabRaw, tabValues) ? activeTabRaw : "departments";
+
     const filteredDepartments = useMemo(() => {
         const query = search.trim().toLowerCase();
-        return departments.filter((department) => {
-            if (activeTab !== "departments") {
-                return false;
-            }
-            if (query.length === 0) {
-                return true;
-            }
-            return (department.name.toLowerCase().includes(query) ||
-                department.code.toLowerCase().includes(query) ||
-                department.headOfDepartment.toLowerCase().includes(query));
+        return departments.filter((dept) => {
+            if (activeTab !== "departments") return false;
+            if (!query) return true;
+            return (
+                dept.name.toLowerCase().includes(query) ||
+                dept.code.toLowerCase().includes(query) ||
+                dept.headOfDepartment.toLowerCase().includes(query)
+            );
         });
     }, [activeTab, departments, search]);
-    const totalPages = Math.ceil(pagination.total / pagination.pageSize);
-    return (<Card className="overflow-hidden p-0 pb-4">
-      <div className="flex flex-col gap-4 px-6 py-4 lg:flex-row lg:items-center lg:justify-between">
-        <Tabs variant="primary" options={tabs} value={activeTab} onChange={setActiveTabRaw}/>
-        <div className="flex items-center gap-4">
-          <SearchInput placeholder="Search departments..." className="w-full sm:w-[400px]" aria-label="Search departments" value={search} onChange={(event) => setSearch(event.target.value)}/>
-          <Button variant="secondary" className="shrink-0">
-            <Filter className="size-icon-md" strokeWidth={1.5}/>
-            Filter
-          </Button>
+
+    const pageSize = pagination.pageSize;
+    const totalPages = Math.ceil(filteredDepartments.length / pageSize);
+    const activePage = Math.min(currentPage, totalPages || 1);
+
+    const paginatedDepts = useMemo(() => {
+        const start = (activePage - 1) * pageSize;
+        return filteredDepartments.slice(start, start + pageSize);
+    }, [filteredDepartments, activePage, pageSize]);
+
+    return (
+        <div className="flex flex-col gap-4">
+            <FilterableGridShell
+                tabs={tabs}
+                activeTab={activeTab}
+                onTabChange={(tab) => { setActiveTabRaw(tab); }}
+                search={search}
+                onSearchChange={setSearch}
+                searchPlaceholder="Search departments..."
+                contentClassName="grid grid-cols-1 gap-4 p-4 sm:p-6 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
+            >
+                {activeTab === "departments" && paginatedDepts.map((dept) => (
+                    <DepartmentCard key={dept.id} dept={dept} />
+                ))}
+                {activeTab !== "departments" && (
+                    <div className="col-span-full flex flex-col items-center justify-center gap-2 py-16 text-gray-5">
+                        <GraduationCap className="size-10 opacity-30" strokeWidth={1} />
+                        <p className="text-body-1">No content available for this tab yet.</p>
+                    </div>
+                )}
+            </FilterableGridShell>
+
+            {activeTab === "departments" && (
+                <Pagination
+                    showing={paginatedDepts.length}
+                    total={filteredDepartments.length}
+                    entityLabel="Departments"
+                    currentPage={activePage}
+                    totalPages={totalPages || 1}
+                    onPageChange={setCurrentPage}
+                />
+            )}
         </div>
-      </div>
-
-      <div className="overflow-x-auto px-6 pb-6">
-        <DataTable columns={departmentColumns} rows={filteredDepartments} rowKey={(row) => row.id} minWidth="lg" headerVariant="surface" bordered/>
-      </div>
-
-      <div className="px-6">
-        <Pagination showing={pagination.pageSize} total={pagination.total} entityLabel="Departments" currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage}/>
-      </div>
-    </Card>);
+    );
 }

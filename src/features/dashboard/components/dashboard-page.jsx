@@ -37,7 +37,7 @@ export async function DashboardPage() {
     settings?.institutionalName || "North South University";
 
   return (
-    <div className="flex flex-col gap-2 p-6">
+    <div className="flex flex-col gap-2 px-2 py-6 sm:p-6">
       <header className="flex flex-col gap-2.5 pb-6">
         <div className="flex items-start">
           <SidebarToggle />
@@ -58,7 +58,7 @@ export async function DashboardPage() {
         <StatusBanner items={statusBannerItems} />
       </div>
 
-      <div className="grid grid-cols-1 items-stretch gap-5 xl:grid-cols-[911fr_645fr]">
+      <div className="grid grid-cols-1 items-stretch gap-5 xl:grid-cols-[minmax(0,_911fr)_minmax(0,_645fr)]">
         <ActivityChart
           chartData={activityChartData}
           periodOptions={activityPeriodOptions}

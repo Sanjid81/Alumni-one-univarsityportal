@@ -11,6 +11,8 @@ import { Calendar, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FormSection, PickerField, TextField, } from "@/components/ui/form-field";
 import { ToggleRow } from "@/components/ui/toggle";
+import Swal from "sweetalert2";
+
 export function SettingsFormPanel({ initialForm, notificationToggles, }) {
     const router = useRouter();
     const [form, setForm] = useState(initialForm);
@@ -18,7 +20,13 @@ export function SettingsFormPanel({ initialForm, notificationToggles, }) {
         setForm((current) => ({ ...current, [key]: value }));
     }
     function handleSave() {
-        alert("Settings saved successfully!");
+        Swal.fire({
+            title: "Saved!",
+            text: "Settings saved successfully!",
+            icon: "success",
+            timer: 1500,
+            showConfirmButton: false
+        });
     }
     function handleCancel() {
         router.push("/");

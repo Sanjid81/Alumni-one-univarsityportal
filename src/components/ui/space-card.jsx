@@ -4,35 +4,91 @@
  * @property {string} title
  * @property {number} members
  * @property {string} executive
- * @property {boolean} hasNotification [optional]
+ * @property {string} status [optional]
  * @property {string} href [optional]
  * @property {string} className [optional]
+ * @property {() => void} onView [optional]
+ * @property {() => void} onEdit [optional]
+ * @property {() => void} onDelete [optional]
  */
 
-import Image from "next/image";
+"use client";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { GraduationCap, MoreVertical, Users } from "lucide-react";
+import { GraduationCap, MoreVertical, Users, Eye, Pencil, Trash2 } from "lucide-react";
 import { cn } from "@/lib/cn";
-export function SpaceCard({ emblemSrc, title, members, executive, hasNotification = false, href, className, }) {
+export function SpaceCard({ emblemSrc, title, members, executive, status = "active", href, className, onView, onEdit, onDelete, }) {
+    const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const menuRef = useRef(null);
+
+    useEffect(() => {
+        if (!isMenuOpen) return;
+        const handleOutsideClick = (e) => {
+            if (menuRef.current && !menuRef.current.contains(e.target)) {
+                setIsMenuOpen(false);
+            }
+        };
+        document.addEventListener("mousedown", handleOutsideClick);
+        return () => document.removeEventListener("mousedown", handleOutsideClick);
+    }, [isMenuOpen]);
+
     return (<article className={cn("flex h-full w-full flex-col gap-5 rounded-lg border border-border bg-white p-3", className)}>
-      <div className="flex flex-1 flex-col gap-3 px-2">
+      <div className="flex flex-1 flex-col gap-3">
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 flex-1 flex-col gap-2.5">
-            <div className="relative flex w-fit items-end gap-1">
-              <div className="relative h-20 w-20 overflow-hidden">
-                <Image src={emblemSrc} alt={`${title} emblem`} fill className="object-contain" sizes="80px"/>
+            <div className="relative h-15 w-15 sm:h-20 sm:w-20">
+              <div className="h-full w-full overflow-hidden rounded-full">
+                <img src={emblemSrc || "/images/space-emblem-1.png"} alt={`${title} emblem`} className="h-full w-full object-cover"/>
               </div>
-              {hasNotification && (<span className="absolute -bottom-0.5 right-0 size-6 rounded-full border-[3px] border-white bg-accent-red" aria-label="Notification"/>)}
+              <span className={cn(
+                "absolute bottom-0.5 right-0.5 size-4 rounded-full border-2 border-white",
+                status === "active" ? "bg-accent-green" : "bg-accent-red"
+              )} aria-label={status === "active" ? "Active" : "Inactive"}/>
             </div>
             <h3 className="text-card-title-lg text-gray-10">{title}</h3>
           </div>
-          <button type="button" className="shrink-0 py-2.5 text-gray-5 hover:text-gray-10" aria-label="Space options">
-            <MoreVertical className="size-icon-md" strokeWidth={1.5}/>
-          </button>
+          <div ref={menuRef} className="relative">
+            <button 
+              type="button" 
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
+              className="shrink-0 py-2.5 text-gray-5 hover:text-gray-10 cursor-pointer" 
+              aria-label="Space options"
+            >
+              <MoreVertical className="size-icon-md" strokeWidth={1.5}/>
+            </button>
+            {isMenuOpen && (
+              <div className="absolute right-0 top-full z-20 mt-1 min-w-[120px] rounded-md border border-border bg-white p-1.5 shadow-menu text-tag-1">
+                <button 
+                  type="button" 
+                  onClick={() => { onView?.(); setIsMenuOpen(false); }}
+                  className="flex w-full items-center gap-2 px-2.5 py-1.5 text-left hover:bg-neutral-grey rounded-sm text-gray-5 hover:text-gray-10 cursor-pointer"
+                >
+                  <Eye className="size-3.5 shrink-0" strokeWidth={1.5}/>
+                  View
+                </button>
+                <button 
+                  type="button" 
+                  onClick={() => { onEdit?.(); setIsMenuOpen(false); }}
+                  className="flex w-full items-center gap-2 px-2.5 py-1.5 text-left hover:bg-neutral-grey rounded-sm text-gray-5 hover:text-gray-10 cursor-pointer"
+                >
+                  <Pencil className="size-3.5 shrink-0" strokeWidth={1.5}/>
+                  Edit
+                </button>
+                <button 
+                  type="button" 
+                  onClick={() => { onDelete?.(); setIsMenuOpen(false); }}
+                  className="flex w-full items-center gap-2 px-2.5 py-1.5 text-left hover:bg-accent-red/5 rounded-sm text-accent-red cursor-pointer border-t border-border/50 pt-2 mt-1.5"
+                >
+                  <Trash2 className="size-3.5 shrink-0" strokeWidth={1.5}/>
+                  Delete
+                </button>
+              </div>
+            )}
+          </div>
         </div>
 
         <div className="flex gap-3">
-          <div className="flex flex-1 items-center gap-3 py-1.5">
+          <div className="flex flex-1 items-center gap-1 py-1">
             <div className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-surface p-1.5">
               <Users className="size-5 text-gray-10" strokeWidth={1.5}/>
             </div>
@@ -41,7 +97,7 @@ export function SpaceCard({ emblemSrc, title, members, executive, hasNotificatio
               <span className="text-card-title-2 text-gray-10">{members}</span>
             </div>
           </div>
-          <div className="flex flex-1 items-center gap-3 py-1.5">
+          <div className="flex flex-1 items-center gap-3 py-1">
             <div className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-surface p-1.5">
               <GraduationCap className="size-5 text-gray-10" strokeWidth={1.5}/>
             </div>
@@ -53,9 +109,9 @@ export function SpaceCard({ emblemSrc, title, members, executive, hasNotificatio
         </div>
       </div>
 
-      {href ? (<Link href={href} className="mt-auto inline-flex w-full items-center justify-center rounded-md border border-border bg-surface px-4 py-3 text-button-1 text-gray-10 transition-colors hover:bg-neutral-grey">
+      {href ? (<Link href={href} className="mt-auto inline-flex w-full items-center justify-center rounded-md border border-border bg-surface p-2 sm:px-4 sm:py-3 text-button-1 text-gray-10 transition-colors hover:bg-neutral-grey">
           Access Portal
-        </Link>) : (<span className="mt-auto inline-flex w-full cursor-not-allowed items-center justify-center rounded-md border border-border bg-surface px-4 py-3 text-button-1 text-gray-5" aria-disabled="true" title="Space portal not available yet">
+        </Link>) : (<span className="mt-auto inline-flex w-full cursor-not-allowed items-center justify-center rounded-md border border-border bg-surface p-2 sm:px-4 sm:py-3 text-button-1 text-gray-5" aria-disabled="true" title="Space portal not available yet">
           Access Portal
         </span>)}
     </article>);
