@@ -4,13 +4,29 @@
  */
 
 "use client";
+import Swal from "sweetalert2";
 import { Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { logger } from "@/lib/logger";
 export function ShareEventField({ url }) {
     function handleCopy() {
-        void navigator.clipboard.writeText(url).catch((error) => {
+        void navigator.clipboard.writeText(url).then(() => {
+            Swal.fire({
+                title: "Copied!",
+                text: "Event link copied to clipboard.",
+                icon: "success",
+                timer: 1500,
+                showConfirmButton: false
+            });
+        }).catch((error) => {
             logger.warn("Clipboard copy failed", { error });
+            Swal.fire({
+                title: "Error!",
+                text: "Failed to copy event link.",
+                icon: "error",
+                timer: 1500,
+                showConfirmButton: false
+            });
         });
     }
     return (<div className="flex items-center gap-2">

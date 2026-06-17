@@ -9,7 +9,8 @@ export function DepartmentChart({ departments }) {
     const maxCount = Math.max(...departments.map((d) => d.count));
 
     useEffect(() => {
-        setIsMounted(true);
+        const timer = setTimeout(() => setIsMounted(true), 0);
+        return () => clearTimeout(timer);
     }, []);
 
     return (<Card className="flex h-full flex-col gap-8 p-6">

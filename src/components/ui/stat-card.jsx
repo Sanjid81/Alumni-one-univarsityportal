@@ -29,13 +29,44 @@ export function StatCard({ label, value, trend, trendDirection, icon, iconBgClas
     const [displayValue, setDisplayValue] = useState("0");
 
     useEffect(() => {
-        const numericVal = parseInt(value.replace(/[^0-9]/g, ""), 10);
-        if (isNaN(numericVal)) {
-            setDisplayValue(value);
+        const strVal = String(value).trim();
+        const match = strVal.match(/^([^\d]*)([\d,]+(?:\.\d+)?)([^\d]*)$/);
+
+        if (!match) {
+            const numericVal = parseInt(strVal.replace(/[^0-9]/g, ""), 10);
+            if (isNaN(numericVal)) {
+                const timer = setTimeout(() => setDisplayValue(strVal), 0);
+                return () => clearTimeout(timer);
+            }
+            let start = 0;
+            const duration = 1200;
+            const startTime = performance.now();
+            const animate = (currentTime) => {
+                const elapsedTime = currentTime - startTime;
+                const progress = Math.min(elapsedTime / duration, 1);
+                const easeProgress = progress * (2 - progress);
+                const currentVal = Math.floor(easeProgress * numericVal);
+                setDisplayValue(currentVal.toLocaleString());
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    setDisplayValue(numericVal.toLocaleString());
+                }
+            };
+            requestAnimationFrame(animate);
             return;
         }
 
-        let start = 0;
+        const [_, prefix, numberPart, suffix] = match;
+        const hasDecimal = numberPart.includes(".");
+        const decimalPlaces = hasDecimal ? numberPart.split(".")[1].length : 0;
+        const numericVal = parseFloat(numberPart.replace(/,/g, ""));
+
+        if (isNaN(numericVal)) {
+            setDisplayValue(strVal);
+            return;
+        }
+
         const duration = 1200; // 1.2 seconds
         const startTime = performance.now();
 
@@ -45,14 +76,21 @@ export function StatCard({ label, value, trend, trendDirection, icon, iconBgClas
             
             // Ease out quad
             const easeProgress = progress * (2 - progress);
-            const currentVal = Math.floor(easeProgress * numericVal);
+            const currentVal = easeProgress * numericVal;
             
-            setDisplayValue(currentVal.toLocaleString());
+            let formattedVal = "";
+            if (hasDecimal) {
+                formattedVal = currentVal.toFixed(decimalPlaces);
+            } else {
+                formattedVal = Math.floor(currentVal).toLocaleString();
+            }
+            
+            setDisplayValue(`${prefix}${formattedVal}${suffix}`);
 
             if (progress < 1) {
                 requestAnimationFrame(animate);
             } else {
-                setDisplayValue(numericVal.toLocaleString());
+                setDisplayValue(strVal);
             }
         };
 
@@ -60,7 +98,7 @@ export function StatCard({ label, value, trend, trendDirection, icon, iconBgClas
     }, [value]);
 
     const content = (<>
-      <div className="flex flex-1 items-start justify-between gap-8">
+      <div className="flex flex-1 items-start justify-between gap-2">
         <div className="flex flex-1 items-start gap-3">
           <div className={cn("flex size-12 shrink-0 items-center justify-center rounded-sm p-3", iconBgClass)}>
             {icon}
@@ -70,9 +108,15 @@ export function StatCard({ label, value, trend, trendDirection, icon, iconBgClas
             <p className="text-title-1 text-gray-10">{displayValue}</p>
           </div>
         </div>
-        {sparklineSrc && (<div className="relative h-12 w-16 shrink-0">
-            <Image src={sparklineSrc} alt={`${label} trend chart`} fill className="object-contain"/>
-          </div>)}
+        {sparklineSrc && (
+          <div className="relative h-10 w-20 shrink-0 flex items-center justify-end">
+            {typeof sparklineSrc === "string" ? (
+              <Image src={sparklineSrc} alt={`${label} trend chart`} fill className="object-contain"/>
+            ) : (
+              sparklineSrc
+            )}
+          </div>
+        )}
       </div>
       <div className="flex items-center gap-2">
         <span className="flex size-3.5 items-center justify-center rounded-full bg-border">
@@ -86,7 +130,7 @@ export function StatCard({ label, value, trend, trendDirection, icon, iconBgClas
     </>);
 
     const cardClassName = cn(
-        "flex h-full flex-col gap-4 rounded-md bg-white p-5", 
+        "flex h-full flex-col gap-4 rounded-md bg-white p-4 sm:p-5", 
         href && "transition-colors hover:bg-neutral-grey", 
         className
     );
@@ -98,4 +142,3 @@ export function StatCard({ label, value, trend, trendDirection, icon, iconBgClas
     }
     return <div className={cardClassName}>{content}</div>;
 }
-

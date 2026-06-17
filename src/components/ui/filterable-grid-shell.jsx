@@ -19,7 +19,7 @@ import { Card } from "@/components/ui/card";
 import { SearchInput } from "@/components/ui/input";
 import { Tabs } from "@/components/ui/tabs";
 
-export function FilterableGridShell({ tabs, activeTab, onTabChange, search, onSearchChange, searchPlaceholder = "Search...", children, contentClassName, }) {
+export function FilterableGridShell({ tabs, activeTab, onTabChange, search, onSearchChange, searchPlaceholder = "Search...", children, contentClassName, title, extraFilters, }) {
     const [isFilterDropdownOpen, setIsFilterDropdownOpen] = useState(false);
     const filterDropdownRef = useRef(null);
 
@@ -34,44 +34,55 @@ export function FilterableGridShell({ tabs, activeTab, onTabChange, search, onSe
         return () => document.removeEventListener("mousedown", handleOutsideClick);
     }, [isFilterDropdownOpen]);
 
+    const showTabs = !title && tabs && tabs.length > 0;
+
     return (<Card className="overflow-hidden p-0">
-      <div className="flex flex-col gap-4 border-b border-border px-4 py-3.5 sm:px-6 sm:py-4 xl:flex-row xl:items-center xl:justify-between">
-        <Tabs options={tabs} value={activeTab} onChange={onTabChange} className="w-full xl:w-auto"/>
-        <div className="flex items-center gap-3 w-full xl:w-auto">
-          <SearchInput placeholder={searchPlaceholder} value={search} onChange={(event) => onSearchChange(event.target.value)} className="w-full xl:w-[400px]"/>
-          <div ref={filterDropdownRef} className="relative shrink-0">
-            <Button 
-              variant="secondary" 
-              onClick={() => setIsFilterDropdownOpen(!isFilterDropdownOpen)}
-              className="flex items-center gap-2 cursor-pointer border bg-white text-nowrap"
-            >
-              <Filter className="size-icon-md" strokeWidth={1.5}/>
-              Filter
-            </Button>
-            
-            {isFilterDropdownOpen && (
-              <div className="absolute right-0 top-full z-20 mt-1 min-w-[200px] rounded-md border border-border bg-white p-1 shadow-menu text-body-3 text-gray-7">
-                {tabs.map((tabOption) => (
-                  <button 
-                    key={tabOption.value}
-                    type="button"
-                    onClick={() => {
-                      onTabChange(tabOption.value);
-                      setIsFilterDropdownOpen(false);
-                    }}
-                    className={cn(
-                      "flex w-full items-center px-3 py-2 text-left rounded-sm transition-colors cursor-pointer w-full text-nowrap",
-                      activeTab === tabOption.value 
-                        ? "bg-accent-blue/10 text-accent-blue font-medium" 
-                        : "text-gray-7 hover:bg-neutral-grey hover:text-gray-10"
-                    )}
-                  >
-                    {tabOption.label}
-                  </button>
-                ))}
-              </div>
-            )}
+      <div className="flex flex-col gap-3 border-b border-border px-4 py-2.5 sm:px-6 sm:py-3 xl:flex-row xl:items-center xl:justify-between cursor-pointer">
+        {title ? (
+          <h2 className="text-card-title-lg font-semibold text-gray-10 cursor-pointer">{title}</h2>
+        ) : (
+          showTabs && <Tabs options={tabs} value={activeTab} onChange={onTabChange} className="w-full xl:w-auto cursor-pointer"/>
+        )}
+        <div className="flex flex-wrap items-center gap-3 w-full xl:w-auto xl:justify-end">
+          <div className="w-full sm:w-[220px] xl:w-[240px]">
+            <SearchInput placeholder={searchPlaceholder} value={search} onChange={(event) => onSearchChange(event.target.value)} className="w-full h-9 !py-1.5 sm:!py-2 text-[13px] placeholder:text-[13px] cursor-pointer"/>
           </div>
+          {extraFilters}
+          {showTabs && (
+            <div ref={filterDropdownRef} className="relative shrink-0">
+              <Button 
+                variant="secondary" 
+                onClick={() => setIsFilterDropdownOpen(!isFilterDropdownOpen)}
+                className="flex items-center gap-2 cursor-pointer border bg-white text-nowrap"
+              >
+                <Filter className="size-icon-md" strokeWidth={1.5}/>
+                Filter
+              </Button>
+              
+              {isFilterDropdownOpen && (
+                <div className="absolute right-0 top-full z-20 mt-1 min-w-[200px] rounded-md border border-border bg-white p-1 shadow-menu text-body-3 text-gray-7">
+                  {tabs.map((tabOption) => (
+                    <button 
+                      key={tabOption.value}
+                      type="button"
+                      onClick={() => {
+                        onTabChange(tabOption.value);
+                        setIsFilterDropdownOpen(false);
+                      }}
+                      className={cn(
+                        "flex w-full items-center px-3 py-2 text-left rounded-sm transition-colors cursor-pointer w-full text-nowrap",
+                        activeTab === tabOption.value 
+                          ? "bg-accent-blue/10 text-accent-blue font-medium" 
+                          : "text-gray-7 hover:bg-neutral-grey hover:text-gray-10"
+                      )}
+                    >
+                      {tabOption.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
 

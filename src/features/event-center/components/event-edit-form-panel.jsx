@@ -21,6 +21,64 @@ export function EventEditFormPanel({ initialForm }) {
         setForm((current) => ({ ...current, [key]: value }));
     }
     function handleSave() {
+        if (typeof window !== "undefined") {
+            const stored = localStorage.getItem("custom_events");
+            let parsed = [];
+            if (stored) {
+                try {
+                    parsed = JSON.parse(stored);
+                } catch (e) {
+                    // ignore
+                }
+            }
+
+            const index = parsed.findIndex((e) => e.id === form.id);
+            const updatedEvent = {
+                id: form.id,
+                imageSrc: form.previewImageSrc,
+                heroImageSrc: form.previewImageSrc,
+                tab: "active",
+                category: form.eventCategory,
+                urgencyLabel: form.eventStatus,
+                title: form.eventTitle,
+                date: form.date,
+                time: form.previewTime || `${form.startTime} ~ ${form.endTime}`,
+                location: `${form.venueName}, ${form.address}`,
+                rsvpCount: form.registrationTotal || 0,
+                
+                statusLabel: form.eventStatus,
+                summary: `${form.date} - ${form.previewTime || `${form.startTime} ~ ${form.endTime}`} - ${form.venueName}`,
+                startAt: form.startAt || new Date().toISOString(),
+                endAt: form.startAt || new Date().toISOString(),
+                locationName: form.venueName,
+                locationAddress: form.address,
+                mapUrl: "https://maps.google.com",
+                audiencePrimary: form.audienceType,
+                audienceSecondary: form.audienceNote || "",
+                organiser: form.organiser,
+                eventMode: form.eventMode,
+                createdBy: form.createdBy || "University Admin",
+                about: form.description,
+                countdown: {
+                    days: "02",
+                    hours: "08",
+                    minutes: "30",
+                    seconds: "00",
+                },
+                registrationTotal: form.registrationTotal || 0,
+                registrantAvatars: form.registrantAvatars || [],
+                shareUrl: form.shareUrl || `https://alumni.bracu.ac.bd/events/${form.id}`,
+            };
+
+            if (index !== -1) {
+                parsed[index] = updatedEvent;
+            } else {
+                parsed.push(updatedEvent);
+            }
+
+            localStorage.setItem("custom_events", JSON.stringify(parsed));
+        }
+
         Swal.fire({
             title: "Saved!",
             text: "Changes saved successfully!",
@@ -29,6 +87,9 @@ export function EventEditFormPanel({ initialForm }) {
             showConfirmButton: false
         }).then(() => {
             router.push(`/event-center/${form.id}`);
+            if (typeof window !== "undefined") {
+                window.dispatchEvent(new Event("storage"));
+            }
         });
     }
     return (<div className="flex flex-col gap-5 xl:flex-row xl:items-start">

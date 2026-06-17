@@ -50,23 +50,23 @@ export const mainMenu = [
 export const operationsMenu = [
     {
         label: "Financials",
+        href: "/financials",
         iconKey: "credit-card",
-        disabled: true,
     },
     {
         label: "Audit Logs",
+        href: "/audit-logs",
         iconKey: "file-text",
-        disabled: true,
     },
     {
         label: "Branding & ID",
+        href: "/branding-id",
         iconKey: "palette",
-        disabled: true,
     },
     {
         label: "Roles & Permissions",
+        href: "/roles-permissions",
         iconKey: "shield",
-        disabled: true,
     },
     {
         label: "Settings",

@@ -47,7 +47,7 @@ export async function DashboardPage() {
               Welcome Back, {adminName}
             </h1>
             <p className="text-body-1 text-gray-5">
-              Here's what happening across {universityName} today.
+              Here&apos;s what happening across {universityName} today.
             </p>
           </div>
         </div>

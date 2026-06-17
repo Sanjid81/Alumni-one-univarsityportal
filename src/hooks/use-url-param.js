@@ -41,13 +41,14 @@ export function useUrlParam(key, defaultValue) {
     const router = useRouter();
     const pathname = usePathname();
     
-    const [value, setValueState] = useState(() => {
-        return searchParams.get(key) ?? defaultValue;
-    });
+    const currentParamVal = searchParams.get(key);
+    const [prevParamVal, setPrevParamVal] = useState(currentParamVal);
+    const [value, setValueState] = useState(currentParamVal ?? defaultValue);
 
-    useEffect(() => {
-        setValueState(searchParams.get(key) ?? defaultValue);
-    }, [searchParams, key, defaultValue]);
+    if (currentParamVal !== prevParamVal) {
+        setPrevParamVal(currentParamVal);
+        setValueState(currentParamVal ?? defaultValue);
+    }
 
     const setValue = useCallback((nextValue) => {
         setValueState(nextValue);
@@ -62,17 +63,20 @@ export function useUrlPageParam(key = "page", defaultPage = 1) {
     const router = useRouter();
     const pathname = usePathname();
 
-    const [currentPage, setCurrentPageState] = useState(() => {
-        const raw = searchParams.get(key);
+    const currentParamVal = searchParams.get(key);
+    const [prevParamVal, setPrevParamVal] = useState(currentParamVal);
+
+    const getParsedPage = (raw) => {
         const parsed = raw ? Number.parseInt(raw, 10) : defaultPage;
         return Number.isFinite(parsed) && parsed > 0 ? parsed : defaultPage;
-    });
+    };
 
-    useEffect(() => {
-        const raw = searchParams.get(key);
-        const parsed = raw ? Number.parseInt(raw, 10) : defaultPage;
-        setCurrentPageState(Number.isFinite(parsed) && parsed > 0 ? parsed : defaultPage);
-    }, [searchParams, key, defaultPage]);
+    const [currentPage, setCurrentPageState] = useState(() => getParsedPage(currentParamVal));
+
+    if (currentParamVal !== prevParamVal) {
+        setPrevParamVal(currentParamVal);
+        setCurrentPageState(getParsedPage(currentParamVal));
+    }
 
     const setCurrentPage = useCallback((page) => {
         setCurrentPageState(page);

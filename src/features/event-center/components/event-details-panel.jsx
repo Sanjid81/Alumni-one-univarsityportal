@@ -8,10 +8,10 @@ import { Calendar, Clock, Layers, MapPin, Monitor, User, Users, } from "lucide-r
 import { Card } from "@/components/ui/card";
 import { DetailRow } from "@/components/ui/detail-row";
 export function EventDetailsPanel({ event }) {
-    return (<Card className="p-6">
+    return (<Card className="p-4 sm:p-6">
       <h2 className="mb-6 text-card-title-1 text-gray-10">Event Details</h2>
 
-      <div className="flex flex-col rounded-lg bg-surface p-4">
+      <div className="flex flex-col rounded-lg bg-surface p-2 sm:p-4">
         <DetailRow icon={<Calendar className="size-icon-md" strokeWidth={1.5}/>} label="Date">
           {event.date}
         </DetailRow>

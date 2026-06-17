@@ -256,6 +256,31 @@ export function SpacesGrid({ tabs, spaces }) {
         });
     };
 
+    const handleAccessPortal = (space) => {
+        Swal.fire({
+            title: `<span class="text-card-title-lg font-semibold text-gray-10">Access Space Portal</span>`,
+            text: `Choose action for "${space.title}":`,
+            icon: "question",
+            showCancelButton: true,
+            showDenyButton: true,
+            confirmButtonText: "Edit Space",
+            denyButtonText: "View Details",
+            cancelButtonText: "Cancel",
+            confirmButtonColor: "#4b5af5",
+            denyButtonColor: "#101828",
+            cancelButtonColor: "#717485",
+            customClass: {
+                popup: "rounded-lg"
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                handleEditSpace(space);
+            } else if (result.isDenied) {
+                handleViewSpace(space);
+            }
+        });
+    };
+
     return (<FilterableGridShell tabs={tabs} activeTab={activeTab} onTabChange={setActiveTabRaw} search={search} onSearchChange={setSearch} searchPlaceholder="Search spaces by title or executive...">
       {filteredSpaces.map((space) => (
         <SpaceCard 
@@ -269,6 +294,7 @@ export function SpacesGrid({ tabs, spaces }) {
           onView={() => handleViewSpace(space)}
           onEdit={() => handleEditSpace(space)}
           onDelete={() => handleDeleteSpace(space.id)}
+          onAccess={() => handleAccessPortal(space)}
         />
       ))}
     </FilterableGridShell>);

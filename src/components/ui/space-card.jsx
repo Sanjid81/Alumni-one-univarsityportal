@@ -10,6 +10,7 @@
  * @property {() => void} onView [optional]
  * @property {() => void} onEdit [optional]
  * @property {() => void} onDelete [optional]
+ * @property {() => void} onAccess [optional]
  */
 
 "use client";
@@ -17,7 +18,7 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { GraduationCap, MoreVertical, Users, Eye, Pencil, Trash2 } from "lucide-react";
 import { cn } from "@/lib/cn";
-export function SpaceCard({ emblemSrc, title, members, executive, status = "active", href, className, onView, onEdit, onDelete, }) {
+export function SpaceCard({ emblemSrc, title, members, executive, status = "active", href, className, onView, onEdit, onDelete, onAccess, }) {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const menuRef = useRef(null);
 
@@ -109,10 +110,22 @@ export function SpaceCard({ emblemSrc, title, members, executive, status = "acti
         </div>
       </div>
 
-      {href ? (<Link href={href} className="mt-auto inline-flex w-full items-center justify-center rounded-md border border-border bg-surface p-2 sm:px-4 sm:py-3 text-button-1 text-gray-10 transition-colors hover:bg-neutral-grey">
+      {href ? (
+        <Link href={href} className="mt-auto inline-flex w-full items-center justify-center rounded-md border border-border bg-surface p-2 sm:px-4 sm:py-3 text-button-1 text-gray-10 transition-colors hover:bg-neutral-grey">
           Access Portal
-        </Link>) : (<span className="mt-auto inline-flex w-full cursor-not-allowed items-center justify-center rounded-md border border-border bg-surface p-2 sm:px-4 sm:py-3 text-button-1 text-gray-5" aria-disabled="true" title="Space portal not available yet">
+        </Link>
+      ) : onAccess ? (
+        <button 
+          type="button" 
+          onClick={onAccess}
+          className="mt-auto inline-flex w-full items-center justify-center rounded-md border border-border bg-surface p-2 sm:px-4 sm:py-3 text-button-1 text-gray-10 transition-colors hover:bg-neutral-grey cursor-pointer animate-pulse-subtle"
+        >
           Access Portal
-        </span>)}
+        </button>
+      ) : (
+        <span className="mt-auto inline-flex w-full cursor-not-allowed items-center justify-center rounded-md border border-border bg-surface p-2 sm:px-4 sm:py-3 text-button-1 text-gray-5" aria-disabled="true" title="Space portal not available yet">
+          Access Portal
+        </span>
+      )}
     </article>);
 }

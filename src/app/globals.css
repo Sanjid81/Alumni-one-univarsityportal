@@ -250,3 +250,14 @@ body {
     display: none;
   }
 }
+
+/* Ensure all tabs, buttons, selects, and links have cursor pointer */
+button,
+[role="tab"],
+[role="button"],
+a,
+select,
+input[type="button"],
+input[type="submit"] {
+  cursor: pointer !important;
+}
