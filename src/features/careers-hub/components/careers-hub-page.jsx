@@ -12,7 +12,7 @@ export async function CareersHubPage() {
     return (<div className="flex flex-col gap-6 pb-6">
       <CareersHubHeader />
       <div className="flex flex-col gap-5 px-6">
-        <CareersStatCardsRow stats={stats}/>
+        {/* <CareersStatCardsRow stats={stats}/> */}
         <ClientBoundary>
           <JobsGrid tabs={tabs} jobs={jobs}/>
         </ClientBoundary>

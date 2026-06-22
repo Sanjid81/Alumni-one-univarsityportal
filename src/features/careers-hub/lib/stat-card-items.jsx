@@ -29,6 +29,7 @@ export function getCareersStatCardItems(stats) {
             iconBgClass: config.bg,
             trendColorClass: stat.trendColorClass,
             sparklineSrc: stat.sparklineSrc,
+            href: stat.href,
         };
     });
 }

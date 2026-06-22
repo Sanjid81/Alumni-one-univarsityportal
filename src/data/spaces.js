@@ -45,6 +45,7 @@ export const spaceStats = [
         iconKey: "active",
         trendColorClass: "text-accent-green",
         sparklineSrc: "/images/sparkline-space-green.png",
+        href: "/space-management",
     },
     {
         id: "stat-members",
@@ -55,6 +56,7 @@ export const spaceStats = [
         iconKey: "members",
         trendColorClass: "text-accent-purple",
         sparklineSrc: "/images/sparkline-space-purple.png",
+        href: "/space-management",
     },
     {
         id: "stat-governance",
@@ -65,6 +67,7 @@ export const spaceStats = [
         iconKey: "governance",
         trendColorClass: "text-primary-blue",
         sparklineSrc: "/images/sparkline-space-blue.png",
+        href: "/space-management",
     },
     {
         id: "stat-engagement",
@@ -75,6 +78,7 @@ export const spaceStats = [
         iconKey: "engagement",
         trendColorClass: "text-accent-orange",
         sparklineSrc: "/images/sparkline-space-orange.png",
+        href: "/space-management",
     },
 ];
 const spaceCardBase = {

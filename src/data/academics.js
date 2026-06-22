@@ -54,6 +54,7 @@ export const academicsStats = [
         iconKey: "departments",
         trendColorClass: "text-accent-green",
         sparklineSrc: "/images/sparkline-green.png",
+        href: "/academics",
     },
     {
         id: "stat-sessions",
@@ -64,6 +65,7 @@ export const academicsStats = [
         iconKey: "sessions",
         trendColorClass: "text-accent-purple",
         sparklineSrc: "/images/sparkline-purple.png",
+        href: "/academics",
     },
     {
         id: "stat-batches",
@@ -74,6 +76,7 @@ export const academicsStats = [
         iconKey: "batches",
         trendColorClass: "text-primary-blue",
         sparklineSrc: "/images/sparkline-blue.png",
+        href: "/academics",
     },
     {
         id: "stat-integrity",
@@ -84,6 +87,7 @@ export const academicsStats = [
         iconKey: "integrity",
         trendColorClass: "text-accent-orange",
         sparklineSrc: "/images/sparkline-orange.png",
+        href: "/academics",
     },
 ];
 

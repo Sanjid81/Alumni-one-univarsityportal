@@ -216,16 +216,10 @@ export function RecentAlumniTable({ alumni }) {
     });
 
     const columns = [
-        { key: "id", label: "ID", cell: (row) => row.id },
         { key: "name", label: "Name", cell: (row) => row.name },
         { key: "phone", label: "Phone Number", cell: (row) => row.phone },
         { key: "email", label: "Email", cell: (row) => row.email },
         { key: "department", label: "Department", cell: (row) => row.department },
-        {
-            key: "graduationYear",
-            label: "Graduation Year",
-            cell: (row) => row.graduationYear,
-        },
         { key: "batch", label: "Batch", cell: (row) => row.batch },
         {
             key: "status",
@@ -257,10 +251,6 @@ export function RecentAlumniTable({ alumni }) {
               aria-label="Search alumni"
               value={searchQuery}
               onChange={handleSearchChange}
-            />
-            <SplitButton 
-              label="Add Alumni"
-              onPrimaryClick={() => setIsModalOpen(true)}
             />
           </div>
         </div>

@@ -108,7 +108,7 @@ export function StatCard({ label, value, trend, trendDirection, icon, iconBgClas
             <p className="text-title-1 text-gray-10">{displayValue}</p>
           </div>
         </div>
-        {sparklineSrc && (
+        {/* {sparklineSrc && (
           <div className="relative h-10 w-20 shrink-0 flex items-center justify-end">
             {typeof sparklineSrc === "string" ? (
               <Image src={sparklineSrc} alt={`${label} trend chart`} fill className="object-contain"/>
@@ -116,9 +116,9 @@ export function StatCard({ label, value, trend, trendDirection, icon, iconBgClas
               sparklineSrc
             )}
           </div>
-        )}
+        )} */}
       </div>
-      <div className="flex items-center gap-2">
+      {/* <div className="flex items-center gap-2">
         <span className="flex size-3.5 items-center justify-center rounded-full bg-border">
           <TrendIcon className="size-2 text-gray-5" strokeWidth={2.5}/>
         </span>
@@ -126,7 +126,7 @@ export function StatCard({ label, value, trend, trendDirection, icon, iconBgClas
           <span className={trendColorClass}>{trend}</span>
           <span className="ml-2 text-gray-5">vs last 7 days</span>
         </p>
-      </div>
+      </div> */}
     </>);
 
     const cardClassName = cn(

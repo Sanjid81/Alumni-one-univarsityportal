@@ -30,11 +30,13 @@ export const mainMenu = [
         href: "/space-management",
         iconKey: "layout-grid",
     },
+    /*
     {
         label: "Academics",
         href: "/academics",
         iconKey: "book-open",
     },
+    */
     {
         label: "Event Center",
         href: "/event-center",

@@ -7,7 +7,6 @@ import { isParamValue, useUrlParam } from "@/hooks/use-url-param";
 
 export function SpacesGrid({ tabs, spaces }) {
     const [spacesList, setSpacesList] = useState(spaces);
-    const [activeTabRaw, setActiveTabRaw] = useUrlParam("tab", "all");
     const [search, setSearch] = useUrlParam("q", "");
 
     useEffect(() => {
@@ -23,21 +22,15 @@ export function SpacesGrid({ tabs, spaces }) {
         };
     }, []);
 
-    const tabValues = tabs.map((tab) => tab.value);
-    const activeTab = isParamValue(activeTabRaw, tabValues)
-        ? activeTabRaw
-        : "all";
-
     const filteredSpaces = useMemo(() => {
         const query = search.trim().toLowerCase();
         return spacesList.filter((space) => {
-            const matchesTab = activeTab === "all" || space.school === activeTab;
             const matchesSearch = query.length === 0 ||
                 space.title.toLowerCase().includes(query) ||
                 space.executive.toLowerCase().includes(query);
-            return matchesTab && matchesSearch;
+            return matchesSearch;
         });
-    }, [activeTab, search, spacesList]);
+    }, [search, spacesList]);
 
     const handleViewSpace = (space) => {
         Swal.fire({
@@ -84,7 +77,7 @@ export function SpacesGrid({ tabs, spaces }) {
                         
                         <!-- Domain Classification -->
                         <div class="flex flex-col gap-1.5 col-span-1">
-                            <label class="text-body-2 text-gray-5 font-semibold">Domain Classification <span class="text-accent-red font-bold">*</span></label>
+                            <label class="text-body-2 text-gray-5 font-semibold">Space Category <span class="text-accent-red font-bold">*</span></label>
                             <select id="swal-space-school" class="w-full rounded-md border border-border bg-white px-4 py-3 text-card-title-2 text-gray-10 focus:outline-none focus:ring-2 focus:ring-accent-blue/30">
                                 <option value="engineering" ${space.school === "engineering" ? "selected" : ""}>Academic (School of Engineering)</option>
                                 <option value="business" ${space.school === "business" ? "selected" : ""}>Academic (School of Business)</option>
@@ -281,7 +274,7 @@ export function SpacesGrid({ tabs, spaces }) {
         });
     };
 
-    return (<FilterableGridShell tabs={tabs} activeTab={activeTab} onTabChange={setActiveTabRaw} search={search} onSearchChange={setSearch} searchPlaceholder="Search spaces by title or executive...">
+    return (<FilterableGridShell tabs={[]} activeTab="all" onTabChange={() => {}} search={search} onSearchChange={setSearch} searchPlaceholder="Search spaces by title or executive...">
       {filteredSpaces.map((space) => (
         <SpaceCard 
           key={space.id} 

@@ -371,7 +371,7 @@ export default function FinancialsPage() {
                     </div>
                 </div>
 
-                <CareersStatCardsRow stats={careersStats}/>
+                <CareersStatCardsRow stats={careersStats.map(s => ({ ...s, href: "/financials" }))}/>
 
                 
 

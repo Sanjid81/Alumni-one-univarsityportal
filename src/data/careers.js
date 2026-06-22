@@ -82,6 +82,7 @@ export const careersStats = [
         iconKey: "active",
         trendColorClass: "text-accent-green",
         sparklineSrc: "/images/sparkline-careers-green.png",
+        href: "/careers-hub",
     },
     {
         id: "stat-total-members",
@@ -92,6 +93,7 @@ export const careersStats = [
         iconKey: "members",
         trendColorClass: "text-accent-purple",
         sparklineSrc: "/images/sparkline-careers-purple.png",
+        href: "/careers-hub",
     },
     {
         id: "stat-governance",
@@ -102,6 +104,7 @@ export const careersStats = [
         iconKey: "governance",
         trendColorClass: "text-primary-blue",
         sparklineSrc: "/images/sparkline-careers-blue.png",
+        href: "/careers-hub",
     },
     {
         id: "stat-engagement",
@@ -112,6 +115,7 @@ export const careersStats = [
         iconKey: "engagement",
         trendColorClass: "text-accent-orange",
         sparklineSrc: "/images/sparkline-careers-orange.png",
+        href: "/careers-hub",
     },
 ];
 const jobDescription = "MetLife offers a variety of career opportunities across departments like insurance, finance, and customer service, focusing on innovation and employee growth.";

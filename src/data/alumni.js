@@ -50,6 +50,7 @@ export const alumniStats = [
         trendDirection: "up",
         iconKey: "alumni",
         trendColor: "green",
+        href: "/alumni-directory?tab=all",
     },
     {
         id: "stat-active-alumni",
@@ -59,6 +60,7 @@ export const alumniStats = [
         trendDirection: "down",
         iconKey: "active",
         trendColor: "red",
+        href: "/alumni-directory?tab=active",
     },
     {
         id: "stat-pending-applications",
@@ -68,6 +70,7 @@ export const alumniStats = [
         trendDirection: "up",
         iconKey: "pending",
         trendColor: "green",
+        href: "/alumni-directory?tab=pending",
     },
     {
         id: "stat-upcoming-events",
@@ -77,6 +80,7 @@ export const alumniStats = [
         trendDirection: "up",
         iconKey: "events",
         trendColor: "green",
+        href: "/event-center",
     },
 ];
 const pendingApplicantBase = {

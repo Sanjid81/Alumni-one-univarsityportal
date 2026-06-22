@@ -2,10 +2,12 @@
 
 import Swal from "sweetalert2";
 import { Download, Plus, Upload } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { Button, SplitButton } from "@/components/ui/button";
 import { SidebarToggle } from "@/components/layout/sidebar-toggle";
 
 export function AlumniHeader() {
+    const router = useRouter();
     const handleExportCSV = () => {
         const applicants = typeof window !== "undefined" && window.getApplicants
             ? window.getApplicants()
@@ -43,88 +45,7 @@ export function AlumniHeader() {
     };
 
     const handleAddAlumni = () => {
-        Swal.fire({
-            title: `<span class="text-card-title-lg font-semibold text-gray-10">Add New Alumni</span>`,
-            html: `
-                <div class="flex flex-col gap-4 text-left pt-2">
-                    <div class="flex flex-col gap-1.5">
-                        <label class="text-body-2 text-gray-5">Full Name</label>
-                        <input id="add-name" class="w-full rounded-md border border-border bg-white px-4 py-3 text-card-title-2 text-gray-10 focus:outline-none" placeholder="alumni name">
-                    </div>
-                    <div class="flex flex-col gap-1.5">
-                        <label class="text-body-2 text-gray-5">Phone Number</label>
-                        <input id="add-phone" class="w-full rounded-md border border-border bg-white px-4 py-3 text-card-title-2 text-gray-10 focus:outline-none" placeholder="number +88">
-                    </div>
-                    <div class="flex flex-col gap-1.5">
-                        <label class="text-body-2 text-gray-5">Email Address</label>
-                        <input id="add-email" type="email" class="w-full rounded-md border border-border bg-white px-4 py-3 text-card-title-2 text-gray-10 focus:outline-none" placeholder="alumni email">
-                    </div>
-                    <div class="flex flex-col gap-1.5">
-                        <label class="text-body-2 text-gray-5">Department</label>
-                        <select id="add-dept" class="w-full rounded-md border border-border bg-white px-4 py-3 text-card-title-2 text-gray-10 focus:outline-none">
-                            <option value="Engineering & Technology">Engineering & Technology</option>
-                            <option value="Arts, Humanities & Social Sciences">Arts, Humanities & Social Sciences</option>
-                            <option value="Business & Economics">Business & Economics</option>
-                            <option value="Science">Science</option>
-                            <option value="Health & Medicine">Health & Medicine</option>
-                            <option value="Law & Political Science">Law & Political Science</option>
-                            <option value="Education & Pedagogy">Education & Pedagogy</option>
-                            <option value="Psychology & Cognitive Sciences">Psychology & Cognitive Sciences</option>
-                        </select>
-                    </div>
-                    <div class="grid grid-cols-2 gap-4">
-                        <div class="flex flex-col gap-1.5">
-                            <label class="text-body-2 text-gray-5">Graduation Year</label>
-                            <input id="add-year" class="w-full rounded-md border border-border bg-white px-4 py-3 text-card-title-2 text-gray-10 focus:outline-none" placeholder="Ex: 2020">
-                        </div>
-                        <div class="flex flex-col gap-1.5">
-                            <label class="text-body-2 text-gray-5">Batch</label>
-                            <input id="add-batch" class="w-full rounded-md border border-border bg-white px-4 py-3 text-card-title-2 text-gray-10 focus:outline-none" placeholder="Ex: Batch 45">
-                        </div>
-                    </div>
-                </div>
-            `,
-            showCancelButton: true,
-            confirmButtonText: "Add Alumni",
-            confirmButtonColor: "#4b5af5",
-            cancelButtonColor: "#717485",
-            preConfirm: () => {
-                const name = document.getElementById("add-name").value;
-                const phone = document.getElementById("add-phone").value;
-                const email = document.getElementById("add-email").value;
-                const department = document.getElementById("add-dept").value;
-                const graduationYear = document.getElementById("add-year").value || "2023";
-                const batch = document.getElementById("add-batch").value || "Batch 48";
-                
-                if (!name || !phone || !email) {
-                    Swal.showValidationMessage("Please fill in Name, Phone, and Email");
-                    return false;
-                }
-                return {
-                    id: "AL" + Math.floor(1000 + Math.random() * 9000),
-                    name,
-                    phone,
-                    email,
-                    department,
-                    graduationYear,
-                    batch,
-                    status: "pending"
-                };
-            }
-        }).then((result) => {
-            if (result.isConfirmed) {
-                if (typeof window !== "undefined" && window.addApplicant) {
-                    window.addApplicant(result.value);
-                }
-                Swal.fire({
-                    title: "Added!",
-                    text: "New alumni applicant added successfully.",
-                    icon: "success",
-                    timer: 1500,
-                    showConfirmButton: false
-                });
-            }
-        });
+        router.push("/alumni-directory/add-alumni");
     };
 
     const handleBulkUpload = () => {

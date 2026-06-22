@@ -33,6 +33,7 @@ export function getAlumniStatCardItems(stats) {
             iconBgClass: config.bg,
             sparklineSrc: config.sparklineSrc,
             trendColorClass: stat.trendColor === "green" ? "text-accent-green" : "text-accent-red",
+            href: stat.href,
         };
     });
 }

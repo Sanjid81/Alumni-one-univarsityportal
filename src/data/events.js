@@ -119,6 +119,7 @@ export const eventStats = [
         iconKey: "total",
         trendColorClass: "text-accent-green",
         sparklineSrc: "/images/sparkline-event-green.png",
+        href: "/event-center",
     },
     {
         id: "stat-active",
@@ -129,6 +130,7 @@ export const eventStats = [
         iconKey: "active",
         trendColorClass: "text-accent-purple",
         sparklineSrc: "/images/sparkline-event-purple.png",
+        href: "/event-center",
     },
     {
         id: "stat-cancelled",
@@ -139,6 +141,7 @@ export const eventStats = [
         iconKey: "cancelled",
         trendColorClass: "text-primary-blue",
         sparklineSrc: "/images/sparkline-red.png",
+        href: "/event-center",
     },
     {
         id: "stat-upcoming",
@@ -149,6 +152,7 @@ export const eventStats = [
         iconKey: "upcoming",
         trendColorClass: "text-accent-orange",
         sparklineSrc: "/images/sparkline-event-orange.png",
+        href: "/event-center",
     },
 ];
 const eventCardBase = {
