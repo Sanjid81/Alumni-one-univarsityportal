@@ -17,6 +17,8 @@ import Link from "next/link";
 import { ArrowRight, Clock, MapPin, Users } from "lucide-react";
 import { Tag } from "@/components/ui/tag";
 import { cn } from "@/lib/cn";
+import Swal from "sweetalert2";
+
 export function EventCard({
   imageSrc,
   category,
@@ -29,6 +31,57 @@ export function EventCard({
   href,
   className,
 }) {
+  const handleRsvpClick = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    // Fetch dynamic RSVP list from localStorage 'alumni_data'
+    let alumniNames = ["Sarah Jenkins", "James Wilson", "Marcus Chen", "Tareq Bin Ali", "Sanjida Akter"];
+    if (typeof window !== "undefined") {
+      const storedAlumni = localStorage.getItem("alumni_data");
+      if (storedAlumni) {
+        try {
+          const list = JSON.parse(storedAlumni);
+          if (list.length > 0) {
+            alumniNames = list.map(a => `${a.name} (${a.batch || "Batch 45"})`);
+          }
+        } catch (err) {
+          // fallback
+        }
+      }
+    }
+
+    // Limit based on rsvpCount or display a default of 3
+    const limit = rsvpCount > 0 ? rsvpCount : 3;
+    const attendees = alumniNames.slice(0, limit);
+
+    Swal.fire({
+      title: `<span class="text-card-title-lg font-bold text-gray-10">RSVP'd Attendees (${rsvpCount})</span>`,
+      html: `
+        <div class="text-left text-body-2 text-gray-7 pt-4">
+          <p class="font-semibold text-gray-5 mb-3">List of registered participants:</p>
+          <ul class="flex flex-col gap-2.5 max-h-60 overflow-y-auto pr-1">
+            ${attendees.map((attendee, index) => `
+              <li class="flex items-center gap-3 p-2 bg-surface rounded-md border border-border">
+                <div class="size-8 rounded-full bg-accent-blue/10 text-accent-blue font-bold flex items-center justify-center text-xs">
+                  ${attendee.charAt(0)}
+                </div>
+                <div>
+                  <div class="font-bold text-gray-10 text-body-3">${attendee}</div>
+                  <div class="text-[10px] text-gray-4">Registered via Portal</div>
+                </div>
+              </li>
+            `).join("")}
+          </ul>
+        </div>
+      `,
+      confirmButtonText: "Close",
+      confirmButtonColor: "#4B5AF5",
+      customClass: {
+        popup: "rounded-lg"
+      }
+    });
+  };
   return (
     <article
       className={cn(
@@ -36,7 +89,7 @@ export function EventCard({
         className,
       )}
     >
-      <div className="relative aspect-[356/190] w-full shrink-0 overflow-hidden rounded-md">
+      <div className="relative aspect-[356/250] w-full shrink-0 overflow-hidden rounded-md">
         <Image
           src={imageSrc}
           alt={title}
@@ -110,7 +163,11 @@ export function EventCard({
             <span>{location}</span>
           </div>
 
-          <div className="flex items-center gap-1.5 text-body-3 text-gray-5">
+          <button 
+            type="button"
+            onClick={handleRsvpClick}
+            className="flex items-center gap-1.5 text-body-3 text-gray-5 hover:text-accent-blue hover:underline cursor-pointer transition-colors"
+          >
             {/* <Users className="size-4 shrink-0" strokeWidth={1.5} aria-hidden/> */}
             <svg
               width="16"
@@ -130,7 +187,7 @@ export function EventCard({
             </svg>
 
             <span>{rsvpCount} RSVP&apos;d</span>
-          </div>
+          </button>
         </div>
 
         <Link

@@ -81,17 +81,11 @@ export const spaceStats = [
         href: "/space-management",
     },
 ];
-const spaceCardBase = {
-    title: "Tips to Keep Your Money Safe from Online Scams",
-    members: 208,
-    executive: "Asfak Khan",
-    hasNotification: true,
-};
 export const spaces = [
-    { id: "space-1", emblemSrc: "/images/space-emblem-1.png", school: "engineering", ...spaceCardBase, status: "active" },
-    { id: "space-2", emblemSrc: "/images/space-emblem-2.png", school: "business", ...spaceCardBase, status: "active" },
-    { id: "space-3", emblemSrc: "/images/space-emblem-3.png", school: "law", ...spaceCardBase, status: "inactive" },
-    { id: "space-4", emblemSrc: "/images/space-emblem-1.png", school: "engineering", ...spaceCardBase, status: "active" },
-    { id: "space-5", emblemSrc: "/images/space-emblem-2.png", school: "business", ...spaceCardBase, status: "active" },
-    { id: "space-6", emblemSrc: "/images/space-emblem-3.png", school: "law", ...spaceCardBase, status: "inactive" },
+    { id: "space-1", emblemSrc: "/images/space-emblem-1.png", school: "business", title: "Nattokola", shortName: "NAT", members: 208, executive: "Nusrat Jahan", status: "active", mandate: "Cultural and theatre group", hasNotification: false },
+    { id: "space-2", emblemSrc: "/images/space-emblem-2.png", school: "engineering", title: "BornoMela", shortName: "BOR", members: 154, executive: "Rakibul Hasan", status: "active", mandate: "Language and literature club", hasNotification: false },
+    { id: "space-3", emblemSrc: "/images/space-emblem-3.png", school: "law", title: "Gazipur Travel", shortName: "GZT", members: 92, executive: "Sanjida Akter", status: "active", mandate: "Travel and tourism network", hasNotification: false },
+    { id: "space-4", emblemSrc: "/images/space-emblem-1.png", school: "business", title: "300 Words", shortName: "300W", members: 310, executive: "Nasim Rahman", status: "active", mandate: "Literary and debating society", hasNotification: false },
+    { id: "space-5", emblemSrc: "/images/space-emblem-2.png", school: "law", title: "Law & Political Science", shortName: "LPS", members: 5, executive: "Nasim Motu", status: "inactive", mandate: "Legal and political debate group", hasNotification: false },
+    { id: "space-6", emblemSrc: "/images/space-emblem-3.png", school: "law", title: "Mathematics & Statistics", shortName: "MTS", members: 7, executive: "Sanjida Ema", status: "inactive", mandate: "Mathematics and analytics forum", hasNotification: false }
 ];

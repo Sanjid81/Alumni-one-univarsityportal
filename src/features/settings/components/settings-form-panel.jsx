@@ -31,7 +31,7 @@ export function SettingsFormPanel({ initialForm, notificationToggles, }) {
     function handleCancel() {
         router.push("/");
     }
-    return (<div className="rounded-md bg-white p-8">
+    return (<div className="rounded-md bg-white p-3 md:p-8">
       <div className="flex flex-col gap-5 xl:flex-row xl:items-stretch xl:justify-between">
         <div className="flex min-w-0 max-w-[982px] flex-1 flex-col gap-section-lg">
           <div className="flex flex-col gap-10">

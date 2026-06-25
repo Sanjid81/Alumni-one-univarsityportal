@@ -18,7 +18,7 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { GraduationCap, MoreVertical, Users, Eye, Pencil, Trash2 } from "lucide-react";
 import { cn } from "@/lib/cn";
-export function SpaceCard({ emblemSrc, title, members, executive, status = "active", href, className, onView, onEdit, onDelete, onAccess, }) {
+export function SpaceCard({ emblemSrc, title, shortName, school, email, members, executive, status = "active", href, className, onView, onEdit, onDelete, onAccess, }) {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const menuRef = useRef(null);
 
@@ -46,7 +46,21 @@ export function SpaceCard({ emblemSrc, title, members, executive, status = "acti
                 status === "active" ? "bg-accent-green" : "bg-accent-red"
               )} aria-label={status === "active" ? "Active" : "Inactive"}/>
             </div>
-            <h3 className="text-card-title-lg text-gray-10">{title}</h3>
+            <div className="flex flex-col gap-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3 className="text-card-title-lg text-gray-10">{title}</h3>
+                {shortName && (
+                  <span className="text-[11px] font-semibold font-mono bg-surface text-gray-5 px-1.5 py-0.5 rounded border border-border">
+                    {shortName}
+                  </span>
+                )}
+              </div>
+              {school && (
+                <span className="text-[11px] font-semibold text-primary-blue bg-primary-blue/5 px-2 py-0.5 rounded-full capitalize w-fit mt-1">
+                  {school === "engineering" ? "Department" : school === "business" ? "Club" : school === "law" ? "Association" : school}
+                </span>
+              )}
+            </div>
           </div>
           <div ref={menuRef} className="relative">
             <button 
@@ -88,23 +102,26 @@ export function SpaceCard({ emblemSrc, title, members, executive, status = "acti
           </div>
         </div>
 
-        <div className="flex gap-3">
-          <div className="flex flex-1 items-center gap-1 py-1">
+        <div className="grid grid-cols-2 gap-3 mt-1">
+          <div className="flex items-center gap-1.5 py-1">
             <div className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-surface p-1.5">
               <Users className="size-5 text-gray-10" strokeWidth={1.5}/>
             </div>
-            <div className="flex flex-col gap-0.5">
+            <div className="flex flex-col gap-0.5 min-w-0">
               <span className="text-tag-1 text-gray-5">Members</span>
-              <span className="text-card-title-2 text-gray-10">{members}</span>
+              <span className="text-card-title-2 text-gray-10 truncate">{members}</span>
             </div>
           </div>
-          <div className="flex flex-1 items-center gap-3 py-1">
+          <div className="flex items-center gap-1.5 py-1">
             <div className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-surface p-1.5">
               <GraduationCap className="size-5 text-gray-10" strokeWidth={1.5}/>
             </div>
-            <div className="flex flex-col gap-0.5">
-              <span className="text-tag-1 text-gray-5">Executive</span>
-              <span className="text-card-title-2 text-gray-10">{executive}</span>
+            <div className="flex flex-col gap-0.5 min-w-0">
+              <span className="text-tag-1 text-gray-5">Space Admin</span>
+              <span className="text-card-title-2 text-gray-10 truncate" title={executive}>{executive || "TBA"}</span>
+              {email && (
+                <span className="text-[10px] text-gray-5 truncate" title={email}>{email}</span>
+              )}
             </div>
           </div>
         </div>

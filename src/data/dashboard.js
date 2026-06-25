@@ -97,7 +97,7 @@ export const statusBannerItems = [
     {
         id: "banner-pack",
         title: "Your Pack: Premium",
-        description: "Most valuable package",
+        description: "",
         iconKey: "approval",
     },
     {
@@ -110,13 +110,13 @@ export const statusBannerItems = [
     {
         id: "banner-due-date",
         title: "Due Date: 31 July, 2026",
-        description: "Pay due amount on time",
+        description: "",
         iconKey: "events",
     },
     {
         id: "banner-total-paid",
-        title: "Total Paid: 30,000 BDT",
-        description: "25-05-26, 2500 BDT",
+        title: "30,000 BDT",
+        description: "25-05-26",
         iconKey: "health",
     },
 ];
@@ -141,6 +141,7 @@ export const activityChartData = [
     { id: "act-13", date: "2025-06-20T00:00:00.000Z", label: "Jun 20", exiting: 300, newUsers: 500 },
     { id: "act-14", date: "2025-06-25T00:00:00.000Z", label: "Jun 25", exiting: 280, newUsers: 480 },
     { id: "act-15", date: "2025-06-30T00:00:00.000Z", label: "Jun 30", exiting: 320, newUsers: 440 },
+    { id: "act-15", date: "2025-07-05T00:00:00.000Z", label: "July 05", exiting: 320, newUsers: 440 },
 ];
 export const departmentDistribution = [
     { id: "dept-dist-1", department: "Engineering & Technology", count: 1800 },

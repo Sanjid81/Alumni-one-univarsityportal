@@ -53,7 +53,7 @@ export function TextField({ label, required, id, className, ...props }) {
       <input id={fieldId} className="w-full rounded-md border border-border bg-white px-4 py-3 text-card-title-2 text-gray-10 placeholder:text-gray-5 focus:outline-none focus:ring-2 focus:ring-accent-blue/30" {...props}/>
     </div>);
 }
-export function SelectField({ label, value, required, id, className, onChange, }) {
+export function SelectField({ label, value, required, id, className, onChange, children, }) {
     const fieldId = id ?? label.toLowerCase().replace(/\s+/g, "-");
     return (<div className={cn("flex flex-col gap-2", className)}>
       <FieldLabel htmlFor={fieldId} required={required}>
@@ -61,7 +61,7 @@ export function SelectField({ label, value, required, id, className, onChange, }
       </FieldLabel>
       <div className="relative">
         <select id={fieldId} value={value} onChange={(event) => onChange?.(event.target.value)} className="w-full appearance-none rounded-md border border-border bg-white px-4 py-3 pr-10 text-card-title-2 text-gray-10 focus:outline-none focus:ring-2 focus:ring-accent-blue/30">
-          <option value={value}>{value}</option>
+          {children || <option value={value}>{value}</option>}
         </select>
         <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-gray-5" aria-hidden>
           <ChevronDown className="size-icon-md" strokeWidth={1.5}/>
@@ -84,7 +84,7 @@ export function PickerField({ label, required, id, icon, className, ...props }) 
     </div>);
 }
 export function FormSection({ title, children, className }) {
-    return (<section className={cn("rounded-md border border-border bg-white p-5", className)}>
+    return (<section className={cn("rounded-md border border-border bg-white p-3 md:p-5", className)}>
       <h2 className="mb-5 text-card-title-1 text-gray-10">{title}</h2>
       {children}
     </section>);

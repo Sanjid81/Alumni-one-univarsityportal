@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import Swal from "sweetalert2";
 import { Calendar, ChevronDown, Plus, ChevronLeft, ChevronRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { SidebarToggle } from "@/components/layout/sidebar-toggle";
 import { cn } from "@/lib/cn";
 
@@ -463,10 +463,10 @@ export function EventCenterHeader({ selectedDate, onDateChange }) {
             </div>
           )}
         </div>
-        <Button onClick={handleCreateEvent} className="py-1.5 px-1 sm:py-1.5 sm:px-4 text-[12px] sm:text-[14px] h-9 sm:h-9 flex items-center gap-1">
+        <ButtonLink href="/event-center/create" className="py-1.5 px-1 sm:py-1.5 sm:px-4 text-[12px] sm:text-[14px] h-9 sm:h-9 flex items-center gap-1">
           <Plus className="size-icon-md" strokeWidth={1.5}/>
           Create New Event
-        </Button>
+        </ButtonLink>
       </div>
     </header>);
 }   

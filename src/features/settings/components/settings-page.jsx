@@ -14,7 +14,7 @@ export async function SettingsPage() {
         ]}/>
       </div>
 
-      <div className="px-6">
+      <div className="p-3 md:px-6">
         <SettingsFormPanel initialForm={initialForm} notificationToggles={notificationToggles}/>
       </div>
     </div>);

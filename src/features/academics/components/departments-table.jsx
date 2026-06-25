@@ -503,7 +503,7 @@ export function DepartmentsTable({ departments, tabs, pagination, stats }) {
     return (
         <div className="flex flex-col gap-5 pb-6">
             <AcademicsHeader onAddDepartment={handleAddDepartment} />
-            <div className="flex flex-col gap-5 px-6">
+            <div className="flex flex-col gap-5 px-2 lg:px-6">
                 <AcademicsStatCardsRow stats={stats}/>
                 <FilterableGridShell
                     title="ALL Academic"

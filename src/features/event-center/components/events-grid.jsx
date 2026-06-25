@@ -165,7 +165,7 @@ export function EventsGrid({ events, stats }) {
 
     return (<div className="flex flex-col gap-6 pb-6">
       <EventCenterHeader selectedDate={selectedDate} onDateChange={setSelectedDate} />
-      <div className="flex flex-col gap-5 px-6">
+      <div className="flex flex-col gap-5 px-2 lg:px-6">
         <EventStatCardsRow stats={stats}/>
         <FilterableGridShell title="All Events" extraFilters={extraFilters} search={search} onSearchChange={setSearch} searchPlaceholder="Search events by title or locations...">
           {filteredEvents.length === 0 ? (

@@ -19,11 +19,11 @@ import Swal from "sweetalert2";
 import { NavLink } from "@/components/layout/nav-link";
 import { cn } from "@/lib/cn";
 
-function NavSectionList({ section, }) {
+function NavSectionList({ section, onLinkClick }) {
     return (<div className="flex flex-col gap-1">
       <p className="text-caption-2 text-gray-5">{section.title}</p>
       <div className="flex flex-col gap-1">
-        {section.items.map((item) => (<NavLink key={item.label} item={item}/>))}
+        {section.items.map((item) => (<NavLink key={item.label} item={item} onClick={onLinkClick}/>))}
       </div>
     </div>);
 }
@@ -292,7 +292,7 @@ export function Sidebar({ navSections, isOpen, onClose }) {
         <hr className="mb-4 border-border mr-4"/>
 
         <nav className="flex flex-1 flex-col gap-4 pr-4 overflow-y-auto">
-          {navSections.map((section) => (<NavSectionList key={section.title} section={section}/>))}
+          {navSections.map((section) => (<NavSectionList key={section.title} section={section} onLinkClick={onClose}/>))}
         </nav>
 
         <div ref={profileMenuRef} className="relative mr-4 mt-auto">

@@ -9,7 +9,7 @@
 import { Upload } from "lucide-react";
 import { cn } from "@/lib/cn";
 export function FileUploadDropzone({ title = "Upload Logo", className, onFileSelect, }) {
-    return (<section className={cn("rounded-md border border-border bg-white p-5", className)}>
+    return (<section className={cn("rounded-md border border-border bg-white p-3 md:p-5", className)}>
       <h2 className="mb-6 text-card-title-1 text-gray-10">{title}</h2>
       <label className="flex cursor-pointer flex-col items-center justify-center rounded-[10px] border border-dashed border-primary-blue/40 bg-neutral-grey px-6 py-12 text-center transition-colors hover:bg-surface">
         <input type="file" accept="image/jpeg,image/png" className="sr-only" onChange={(event) => {

@@ -19,6 +19,7 @@ import { RegistrationSummaryCard } from "@/components/ui/registration-summary-ca
 import { ShareEventCard } from "@/components/ui/share-event-card";
 import { Tag } from "@/components/ui/tag";
 import Swal from "sweetalert2";
+import { FileUploadDropzone } from "@/components/ui/file-upload-dropzone";
 
 function PreviewRow({ icon, label, children }) {
     return (<div className="flex items-start justify-between gap-4">
@@ -30,7 +31,7 @@ function PreviewRow({ icon, label, children }) {
     </div>);
 }
 
-export function EventEditPreviewSidebar({ form }) {
+export function EventEditPreviewSidebar({ form, onImageSelect }) {
     const handleViewRegistration = () => {
         // Mock list of registered people
         const registrants = [
@@ -197,6 +198,11 @@ export function EventEditPreviewSidebar({ form }) {
           </PreviewRow>
         </div>
       </Card>
+
+      <FileUploadDropzone 
+        title="Upload Event Image"
+        onFileSelect={onImageSelect}
+      />
 
       <RegistrationSummaryCard 
         total={form.registrationTotal} 

@@ -84,7 +84,7 @@ export function EventEditPage({ id }) {
         ]}/>
       </div>
 
-      <div className="px-6">
+      <div className=" p-3 md:px-6">
         <EventEditFormPanel initialForm={form}/>
       </div>
     </div>);

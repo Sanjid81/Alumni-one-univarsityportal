@@ -29,10 +29,6 @@ export function CareersHubHeader() {
         </p>
       </div>
       <div className="flex shrink-0 items-center gap-3">
-        <Button variant="secondary" className="border bg-white" onClick={handleExportCSV}>
-          <Download className="size-icon-md" strokeWidth={1.5}/>
-          Export CSV
-        </Button>
         <Link href="/careers-hub/post-a-job" className="inline-flex items-center justify-center gap-2 rounded-md bg-gray-10 px-4 py-3 text-button-1 text-white transition-colors hover:bg-gray-10/90">
           <Plus className="size-icon-md" strokeWidth={1.5}/>
           Post a Job

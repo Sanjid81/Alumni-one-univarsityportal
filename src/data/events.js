@@ -239,3 +239,32 @@ function buildEventEditForm(event) {
     };
 }
 export const eventEditForms = Object.fromEntries(Object.values(eventDetails).map((event) => [event.id, buildEventEditForm(event)]));
+
+export const defaultEventCreateForm = {
+    id: "evt-create-default",
+    pageTitle: "Create New Event",
+    pageSummary: "Provide details for the new event. All fields marked with * are required.",
+    eventTitle: "",
+    eventStatus: "Upcoming",
+    eventCategory: "Career & Placement",
+    organiser: "Office of Alumni Relations",
+    eventMode: "Physical",
+    contactName: "Tareq Bin Ali",
+    date: "",
+    startAt: "",
+    startTime: "",
+    endTime: "",
+    previewTime: "",
+    venueName: "",
+    address: "",
+    audienceType: "Open to All Alumni",
+    audienceNote: "",
+    description: "",
+    visibility: "Public Event",
+    createdBy: "University Admin",
+    previewImageSrc: "/images/event-thumb-1.jpg",
+    registrationTotal: 0,
+    registrantAvatars: [],
+    shareUrl: "",
+};
+

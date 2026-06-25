@@ -15,7 +15,7 @@ export async function NotificationsPage() {
         ]}/>
       </div>
 
-      <div className="px-6">
+      <div className="p-3 md:px-6">
         <ClientBoundary>
           <NotificationsPanel initialNotifications={notifications} tabs={tabs}/>
         </ClientBoundary>

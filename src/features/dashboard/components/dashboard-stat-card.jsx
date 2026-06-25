@@ -133,7 +133,7 @@ export function DashboardStatCard({
     <Link
       href={href}
       className={cn(
-        "group relative flex flex-col justify-between overflow-hidden rounded-lg border border-border bg-white p-5 shadow-sm transition-all duration-300 ease-out",
+        "group relative flex flex-col justify-between overflow-hidden rounded-lg border border-border bg-white p-5 transition-all duration-300 ease-out",
         themeClasses.borderHover,
         className
       )}
@@ -153,17 +153,17 @@ export function DashboardStatCard({
         style={{ backgroundColor: themeClasses.glowColor }}
       />
 
-      <div className="relative z-10 flex flex-col gap-4">
+      <div className="relative z-10 flex flex-col lg:flex-row gap-2 lg:gap-4">
         {/* Top bar: Icon and Arrow */}
         <div className="flex items-start justify-between">
-          <div className={cn("flex size-12 shrink-0 items-center justify-center rounded-sm p-3 transition-transform duration-300", themeClasses.iconBg)}>
+          <div className={cn("size-12 items-center justify-center rounded-sm p-3 transition-transform duration-300", themeClasses.iconBg)}>
             {icon}
           </div>
           
           {/* Subtle Navigation indicator */}
-          <div className="flex size-6 items-center justify-center rounded-full bg-transparent text-gray-300 transition-all duration-300 group-hover:bg-surface group-hover:text-gray-10 group-hover:translate-x-0.5">
+          {/* <div className="flex size-6 items-center justify-center rounded-full bg-transparent text-gray-300 transition-all duration-300 group-hover:bg-surface group-hover:text-gray-10 group-hover:translate-x-0.5">
             <ArrowUpRight className="size-4 opacity-0 transition-all duration-300 group-hover:opacity-100" strokeWidth={2} />
-          </div>
+          </div> */}
         </div>
 
         {/* Info Area */}
@@ -184,11 +184,11 @@ export function DashboardStatCard({
               </span>
             )}
           </div>
-          {description && (
+          {/* {description && (
             <p className="text-body-3 text-gray-5 mt-1 transition-colors duration-300">
               {description}
             </p>
-          )}
+          )} */}
         </div>
       </div>
       

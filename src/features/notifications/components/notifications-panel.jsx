@@ -1,6 +1,7 @@
 "use client";
 import { useMemo, useState, useEffect, useRef } from "react";
 import { Eye, Filter } from "lucide-react";
+import Swal from "sweetalert2";
 import { Button } from "@/components/ui/button";
 import { SearchInput } from "@/components/ui/input";
 import { NotificationItem } from "@/components/ui/notification-item";
@@ -10,6 +11,7 @@ import { cn } from "@/lib/cn";
 
 const categories = [
     { value: "all", label: "All Categories" },
+    { value: "inbox", label: "Admin Inbox" },
     { value: "event", label: "Events" },
     { value: "career", label: "Careers" },
     { value: "directory", label: "Directory" },
@@ -17,12 +19,34 @@ const categories = [
 ];
 
 export function NotificationsPanel({ initialNotifications, tabs, }) {
-    const [items, setItems] = useState(initialNotifications);
+    const [items, setItems] = useState([]);
+    const [isInitialized, setIsInitialized] = useState(false);
     const [activeTabRaw, setActiveTabRaw] = useUrlParam("tab", "all");
     const [search, setSearch] = useUrlParam("q", "");
     const [selectedCategory, setSelectedCategory] = useUrlParam("category", "all");
     const [isFilterDropdownOpen, setIsFilterDropdownOpen] = useState(false);
     const filterDropdownRef = useRef(null);
+
+    // Load from localStorage
+    useEffect(() => {
+        if (typeof window !== "undefined") {
+            const stored = localStorage.getItem("notifications_data");
+            if (stored) {
+                setItems(JSON.parse(stored));
+            } else {
+                localStorage.setItem("notifications_data", JSON.stringify(initialNotifications));
+                setItems(initialNotifications);
+            }
+            setIsInitialized(true);
+        }
+    }, [initialNotifications]);
+
+    // Save to localStorage when items update
+    useEffect(() => {
+        if (isInitialized && typeof window !== "undefined") {
+            localStorage.setItem("notifications_data", JSON.stringify(items));
+        }
+    }, [items, isInitialized]);
 
     useEffect(() => {
         if (!isFilterDropdownOpen) return;
@@ -48,10 +72,11 @@ export function NotificationsPanel({ initialNotifications, tabs, }) {
                 (activeTab === "mentioned" && notification.isMention);
             
             const matchesCategory = selectedCategory === "all" ||
+                (selectedCategory === "inbox" && notification.category === "inbox") ||
                 (selectedCategory === "event" && (notification.iconType === "calendar" || notification.iconType === "users")) ||
                 (selectedCategory === "career" && notification.iconType === "briefcase") ||
                 (selectedCategory === "directory" && notification.iconType === "avatar") ||
-                (selectedCategory === "system" && (notification.iconType === "settings" || notification.iconType === "upload"));
+                (selectedCategory === "system" && (notification.iconType === "settings" || notification.iconType === "upload" || notification.iconType === "mail"));
 
             const matchesSearch = query.length === 0 ||
                 notification.title.toLowerCase().includes(query) ||
@@ -65,13 +90,46 @@ export function NotificationsPanel({ initialNotifications, tabs, }) {
         setItems((current) => current.map((notification) => ({ ...notification, isUnread: false })));
     }
 
-    return (<div className="rounded-md bg-white p-8">
+    const handleAcceptInvite = (notification) => {
+        if (!notification.spaceId) return;
+
+        // 1. Update Space Status to active in localStorage
+        const storedSpaces = localStorage.getItem("spaces_data");
+        if (storedSpaces) {
+            const spacesList = JSON.parse(storedSpaces);
+            const updatedSpaces = spacesList.map(s => {
+                if (s.id === notification.spaceId) {
+                    return { ...s, status: "active" };
+                }
+                return s;
+            });
+            localStorage.setItem("spaces_data", JSON.stringify(updatedSpaces));
+        }
+
+        // 2. Mark this notification as accepted and read
+        const updatedItems = items.map(item => {
+            if (item.id === notification.id) {
+                return { ...item, isAccepted: true, isUnread: false };
+            }
+            return item;
+        });
+        setItems(updatedItems);
+
+        Swal.fire({
+            title: "Invitation Accepted!",
+            text: `Space "${notification.spaceTitle || "New Space"}" has been successfully activated.`,
+            icon: "success",
+            confirmButtonColor: "#0C9240"
+        });
+    };
+
+    return (<div className="rounded-md bg-white p-3 md:p-8">
       <div className="flex flex-col gap-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex flex-col gap-3">
-            <h1 className="text-title-1 text-gray-10">Notifications</h1>
+            <h1 className="text-title-1 text-gray-10">Notifications & Inbox</h1>
             <p className="text-body-1 text-gray-5">
-              Stay updated with your latest activity.
+              Stay updated with your latest activity and space invitations.
             </p>
           </div>
           <Button variant="secondary" className="shrink-0 border bg-white" onClick={markAllAsRead}>
@@ -130,7 +188,7 @@ export function NotificationsPanel({ initialNotifications, tabs, }) {
               </div>
             ) : (
               filteredNotifications.map((notification, index) => (<div key={notification.id}>
-                <NotificationItem notification={notification}/>
+                <NotificationItem notification={notification} onAcceptInvite={handleAcceptInvite}/>
                 {index < filteredNotifications.length - 1 && (<hr className="border-border"/>)}
               </div>))
             )}

@@ -19,7 +19,7 @@ import { Card } from "@/components/ui/card";
 import { SearchInput } from "@/components/ui/input";
 import { Tabs } from "@/components/ui/tabs";
 
-export function FilterableGridShell({ tabs, activeTab, onTabChange, search, onSearchChange, searchPlaceholder = "Search...", children, contentClassName, title, extraFilters, }) {
+export function FilterableGridShell({ tabs, activeTab, onTabChange, search, onSearchChange, searchPlaceholder = "Search...", children, contentClassName, title, extraFilters, showFilterButton = true, }) {
     const [isFilterDropdownOpen, setIsFilterDropdownOpen] = useState(false);
     const filterDropdownRef = useRef(null);
 
@@ -39,21 +39,21 @@ export function FilterableGridShell({ tabs, activeTab, onTabChange, search, onSe
     return (<Card className="overflow-hidden p-0">
       <div className="flex flex-col gap-3 border-b border-border px-4 py-2.5 sm:px-6 sm:py-3 xl:flex-row xl:items-center xl:justify-between cursor-pointer">
         {title ? (
-          <h2 className="text-card-title-lg font-semibold text-gray-10 cursor-pointer">{title}</h2>
+          <h2 className="text-card-title-lg text-[14px] font-semibold text-gray-10 cursor-pointer">{title}</h2>
         ) : (
-          showTabs && <Tabs options={tabs} value={activeTab} onChange={onTabChange} className="w-full xl:w-auto cursor-pointer"/>
+          showTabs && <Tabs options={tabs} value={activeTab} onChange={onTabChange} className="w-full xl:w-auto cursor-pointer text-[14px]"/>
         )}
         <div className="flex flex-wrap items-center gap-3 w-full xl:w-auto xl:justify-end">
           <div className="w-full sm:w-[220px] xl:w-[240px]">
             <SearchInput placeholder={searchPlaceholder} value={search} onChange={(event) => onSearchChange(event.target.value)} className="w-full h-9 !py-1.5 sm:!py-2 text-[13px] placeholder:text-[13px] cursor-pointer"/>
           </div>
           {extraFilters}
-          {showTabs && (
+          {showTabs && showFilterButton && (
             <div ref={filterDropdownRef} className="relative shrink-0">
               <Button 
                 variant="secondary" 
                 onClick={() => setIsFilterDropdownOpen(!isFilterDropdownOpen)}
-                className="flex items-center gap-2 cursor-pointer border bg-white text-nowrap"
+                className="flex items-center gap-2 cursor-pointer border bg-white text-nowrap text-[14px]"
               >
                 <Filter className="size-icon-md" strokeWidth={1.5}/>
                 Filter

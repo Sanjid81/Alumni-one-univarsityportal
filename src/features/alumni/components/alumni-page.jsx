@@ -12,7 +12,7 @@ export async function AlumniPage() {
     ]);
     return (<div className="flex flex-col gap-6 pb-6">
       <AlumniHeader />
-      <div className="flex flex-col gap-5 px-6">
+      <div className="flex flex-col gap-5  px-4 lg:px-6">
         {/* <AlumniStatCardsRow stats={stats}/> */}
         <ClientBoundary>
           <ApplicantsTable applicants={applicants} tabs={tabs} pagination={pagination}/>

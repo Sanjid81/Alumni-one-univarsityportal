@@ -23,10 +23,14 @@ export function jobCreateFormToPreview(form) {
         employmentType: form.jobType.toLowerCase().includes("part")
             ? "part-time"
             : "full-time",
+        jobType: form.jobType,
+        jobMode: form.jobMode,
         description: form.description.trim() || form.previewDescription,
         salary: {
             type: "fixed",
             amount: formatSalaryPreview(form.salaryFixed),
         },
+        applyText: form.applyText,
+        applyLink: form.applyLink,
     };
 }

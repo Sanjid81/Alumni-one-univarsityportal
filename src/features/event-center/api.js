@@ -1,4 +1,7 @@
-import { eventDetails, eventEditForms, eventStats, eventTabs, events, } from "@/data/events";
+import { eventDetails, eventEditForms, eventStats, eventTabs, events, defaultEventCreateForm, } from "@/data/events";
+export async function getDefaultEventCreateForm() {
+    return defaultEventCreateForm;
+}
 export async function getEventTabs() {
     return eventTabs;
 }

@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Card, CardHeader } from "@/components/ui/card";
 import { SegmentedControl } from "@/components/ui/segmented-control";
+import { Search, ChevronDown } from "lucide-react";
+import { cn } from "@/lib/cn";
 
 const yearlyData = {
     "2026": [
@@ -12,12 +14,12 @@ const yearlyData = {
         { label: "Apr", value: 680 },
         { label: "May", value: 740 },
         { label: "Jun", value: 610 },
-        { label: "Jul", value: 0 },
+        { label: "Jul", value: 500 },
         { label: "Aug", value: 0 },
         { label: "Sep", value: 0 },
         { label: "Oct", value: 0 },
         { label: "Nov", value: 0 },
-        { label: "Dec", value: 0 }
+        { label: "Dec", value: 800 }
     ],
     "2025": [
         { label: "Jan", value: 310 },
@@ -46,11 +48,158 @@ const yearlyData = {
         { label: "Oct", value: 420 },
         { label: "Nov", value: 390 },
         { label: "Dec", value: 500 }
+    ],
+    "2023": [
+        { label: "Jan", value: 220 },
+        { label: "Feb", value: 250 },
+        { label: "Mar", value: 310 },
+        { label: "Apr", value: 400 },
+        { label: "May", value: 480 },
+        { label: "Jun", value: 410 },
+        { label: "Jul", value: 280 },
+        { label: "Aug", value: 350 },
+        { label: "Sep", value: 240 },
+        { label: "Oct", value: 420 },
+        { label: "Nov", value: 390 },
+        { label: "Dec", value: 500 }
+    ],
+    "2022": [
+        { label: "Jan", value: 220 },
+        { label: "Feb", value: 250 },
+        { label: "Mar", value: 310 },
+        { label: "Apr", value: 400 },
+        { label: "May", value: 480 },
+        { label: "Jun", value: 410 },
+        { label: "Jul", value: 280 },
+        { label: "Aug", value: 350 },
+        { label: "Sep", value: 240 },
+        { label: "Oct", value: 420 },
+        { label: "Nov", value: 390 },
+        { label: "Dec", value: 500 }
+    ],
+    "2020": [
+        { label: "Jan", value: 220 },
+        { label: "Feb", value: 250 },
+        { label: "Mar", value: 310 },
+        { label: "Apr", value: 400 },
+        { label: "May", value: 480 },
+        { label: "Jun", value: 410 },
+        { label: "Jul", value: 280 },
+        { label: "Aug", value: 350 },
+        { label: "Sep", value: 240 },
+        { label: "Oct", value: 420 },
+        { label: "Nov", value: 390 },
+        { label: "Dec", value: 500 }
     ]
 };
 
+function YearSearchDropdown({ options, value, onChange }) {
+    const [isOpen, setIsOpen] = useState(false);
+    const [searchQuery, setSearchQuery] = useState("");
+    const dropdownRef = useRef(null);
+
+    // Close when clicking outside
+    useEffect(() => {
+        function handleClickOutside(event) {
+            if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+                setIsOpen(false);
+            }
+        }
+        document.addEventListener("mousedown", handleClickOutside);
+        return () => document.removeEventListener("mousedown", handleClickOutside);
+    }, []);
+
+    const selectedOption = options.find((opt) => opt.value === value) || options[0];
+
+    const filteredOptions = options.filter((opt) =>
+        opt.label.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+
+    return (
+        <div className="relative inline-block text-left" ref={dropdownRef}>
+            <button
+                type="button"
+                onClick={() => {
+                    setIsOpen(!isOpen);
+                    setSearchQuery("");
+                }}
+                className="inline-flex w-full items-center justify-between gap-x-2 rounded-md border border-border bg-white px-3.5 py-2 text-body-1 font-medium text-gray-10 shadow-sm hover:bg-surface transition-colors cursor-pointer"
+            >
+                <span>{selectedOption ? selectedOption.label : "Select Year"}</span>
+                <ChevronDown className="h-4 w-4 text-gray-5" strokeWidth={2} />
+            </button>
+
+            {isOpen && (
+                <div className="absolute right-0 z-50 mt-2 w-48 origin-top-right rounded-lg border border-border bg-white shadow-lg p-1.5 flex flex-col gap-1.5">
+                    <div className="relative flex items-center">
+                        <Search className="absolute left-2.5 h-4 w-4 text-gray-5" strokeWidth={2} />
+                        <input
+                            type="text"
+                            placeholder="Search year..."
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            className="w-full rounded-md border border-border bg-white pl-8 pr-2.5 py-1.5 text-body-2 text-gray-10 placeholder:text-gray-5 focus:outline-none focus:ring-2 focus:ring-accent-blue/30"
+                            autoFocus
+                        />
+                    </div>
+                    <div className="max-h-48 overflow-y-auto scrollbar-thin flex flex-col gap-0.5">
+                        {filteredOptions.length > 0 ? (
+                            filteredOptions.map((option) => {
+                                const isSelected = option.value === value;
+                                return (
+                                    <button
+                                        key={option.value}
+                                        type="button"
+                                        onClick={() => {
+                                            onChange(option.value);
+                                            setIsOpen(false);
+                                        }}
+                                        className={cn(
+                                            "w-full text-left rounded-md px-3 py-2 text-body-2 transition-all duration-200 cursor-pointer block",
+                                            isSelected
+                                                ? "bg-primary-blue/10 text-primary-blue font-semibold"
+                                                : "text-gray-10 hover:bg-surface"
+                                        )}
+                                    >
+                                        {option.label}
+                                    </button>
+                                );
+                            })
+                        ) : (
+                            <div className="px-3 py-2 text-body-3 text-gray-5 italic">No year found</div>
+                        )}
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}
+
 export function ActivityChart({ chartData, periodOptions }) {
-    const [period, setPeriod] = useState("2026");
+    const activeYears = Object.keys(yearlyData).sort((a, b) => a - b);
+    const dynamicPeriodOptions = activeYears.map((year) => {
+        const existing = periodOptions?.find((opt) => opt.value === year);
+        return existing || { id: `period-${year}`, value: year, label: year };
+    });
+
+    const [prevOptions, setPrevOptions] = useState(dynamicPeriodOptions);
+    const [period, setPeriod] = useState(() => {
+        return dynamicPeriodOptions && dynamicPeriodOptions.length > 0 
+            ? dynamicPeriodOptions[dynamicPeriodOptions.length - 1].value 
+            : "2026";
+    });
+
+    if (
+        dynamicPeriodOptions.length !== prevOptions.length || 
+        !dynamicPeriodOptions.every((opt, i) => opt.value === prevOptions[i]?.value)
+    ) {
+        setPrevOptions(dynamicPeriodOptions);
+        const lastYear = dynamicPeriodOptions && dynamicPeriodOptions.length > 0 
+            ? dynamicPeriodOptions[dynamicPeriodOptions.length - 1].value 
+            : "2026";
+        setPeriod(lastYear);
+    }
+
     const [hoveredIndex, setHoveredIndex] = useState(null);
 
     // Helper to calculate percentage height based on the non-linear Y-axis scale
@@ -64,7 +213,17 @@ export function ActivityChart({ chartData, periodOptions }) {
         return 85.71 + ((val - 600) / 200) * 14.29;
     };
 
-    const currentData = yearlyData[period] || yearlyData["2026"];
+    // If the year is not hardcoded, generate mock data dynamically based on the year
+    let currentData = yearlyData[period];
+    if (!currentData) {
+        const seed = parseInt(period) || 2026;
+        currentData = Array.from({ length: 12 }, (_, i) => {
+            const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+            // Formula to generate semi-realistic values between 150 and 750
+            const val = 150 + ((seed * (i + 1) * 37) % 600);
+            return { label: months[i], value: val };
+        });
+    }
 
     // Define Y-ticks and their corresponding percentage positions (evenly spaced intervals)
     const Y_TICKS = [
@@ -80,7 +239,7 @@ export function ActivityChart({ chartData, periodOptions }) {
     // SVG coordinates setup (virtual coordinate system 1000x240)
     const chartWidth = 1000;
     const chartHeight = 240;
-    const paddingX = 50;
+    const paddingX = 10;
 
     const points = currentData.map((point, index) => {
         const x = paddingX + index * ((chartWidth - paddingX * 2) / 11);
@@ -104,13 +263,34 @@ export function ActivityChart({ chartData, periodOptions }) {
 
     const hoverZoneWidth = (chartWidth - paddingX * 2) / 11;
 
+    let action = null;
+    if (dynamicPeriodOptions && dynamicPeriodOptions.length > 1) {
+        if (dynamicPeriodOptions.length <= 3) {
+            action = (
+                <SegmentedControl 
+                    options={dynamicPeriodOptions} 
+                    value={period} 
+                    onChange={setPeriod}
+                />
+            );
+        } else {
+            action = (
+                <YearSearchDropdown 
+                    options={dynamicPeriodOptions} 
+                    value={period} 
+                    onChange={setPeriod}
+                />
+            );
+        }
+    }
+
     return (
         <Card className="flex h-full flex-col gap-8 p-2 sm:p-6">
             <CardHeader 
                 title="Alumni Activity Trend" 
                 description="Monthly alumni registration overview" 
-                action={<SegmentedControl options={periodOptions} value={period} onChange={setPeriod}/>}
-                className="flex-col gap-4 items-start sm:flex-row sm:items-center sm:justify-between p-2"
+                action={action}
+                className="flex-col gap-4 items-start sm:flex-row sm:items-center sm:justify-between"
             />
 
             <div className="flex flex-1 flex-col gap-2 min-w-0">
@@ -203,34 +383,6 @@ export function ActivityChart({ chartData, periodOptions }) {
                                         className="transition-all duration-300 ease-out"
                                     />
 
-                                    {/* Interactive Glowing Dots */}
-                                    {points.map((p, index) => {
-                                        const isHovered = hoveredIndex === index;
-                                        return (
-                                            <g key={index} className="pointer-events-none">
-                                                {isHovered && p.value > 0 && (
-                                                    <circle
-                                                        cx={p.x}
-                                                        cy={p.y}
-                                                        r="10"
-                                                        fill="var(--primary-blue)"
-                                                        fillOpacity="0.2"
-                                                        className="transition-all duration-150"
-                                                    />
-                                                )}
-                                                <circle
-                                                    cx={p.x}
-                                                    cy={p.y}
-                                                    r={isHovered && p.value > 0 ? "6" : "4"}
-                                                    fill="var(--white)"
-                                                    stroke={p.value > 0 ? "var(--primary-blue)" : "var(--border)"}
-                                                    strokeWidth={isHovered && p.value > 0 ? "3" : "2"}
-                                                    className="transition-all duration-150"
-                                                />
-                                            </g>
-                                        );
-                                    })}
-
                                     {/* Full Height Transparent Hover Hotspots */}
                                     {points.map((p, index) => (
                                         <rect
@@ -246,20 +398,64 @@ export function ActivityChart({ chartData, periodOptions }) {
                                         />
                                     ))}
                                 </svg>
+
+                                {/* Interactive Glowing Dots (HTML Overlays to keep them perfectly circular and responsive) */}
+                                <div className="absolute inset-0 pointer-events-none">
+                                    {points.map((p, index) => {
+                                        const isHovered = hoveredIndex === index;
+                                        const leftPercent = (p.x / chartWidth) * 100;
+                                        const topPercent = (p.y / chartHeight) * 100;
+                                        return (
+                                            <div
+                                                key={index}
+                                                className="absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center transition-all duration-150"
+                                                style={{
+                                                    left: `${leftPercent}%`,
+                                                    top: `${topPercent}%`,
+                                                }}
+                                            >
+                                                {isHovered && p.value > 0 && (
+                                                    <div className="absolute w-5 h-5 rounded-full bg-primary-blue/20 transition-all duration-150" />
+                                                )}
+                                                <div
+                                                    className={cn(
+                                                        "rounded-full bg-white border transition-all duration-150",
+                                                        p.value > 0 ? "border-primary-blue" : "border-border"
+                                                    )}
+                                                    style={{
+                                                        width: isHovered && p.value > 0 ? "12px" : "8px",
+                                                        height: isHovered && p.value > 0 ? "12px" : "8px",
+                                                        borderWidth: isHovered && p.value > 0 ? "3px" : "2px",
+                                                    }}
+                                                />
+                                            </div>
+                                        );
+                                    })}
+                                </div>
                             </div>
 
                             {/* X-Axis Labels */}
-                            <div 
-                                className="flex justify-between text-center text-caption-1 text-gray-5 mt-2"
-                                style={{ paddingLeft: "5%", paddingRight: "5%" }}
-                            >
-                                {currentData.map((point, index) => (
-                                    <div key={`${point.label}-lbl-${index}`} className="flex-1 text-center">
-                                        <span className="whitespace-nowrap text-[10px] sm:text-xs">
-                                            {point.label}
-                                        </span>
-                                    </div>
-                                ))}
+                            <div className="relative h-6 mt-2 w-full">
+                                {currentData.map((point, index) => {
+                                    const xPercent = (points[index].x / chartWidth) * 100;
+                                    let translateClass = "-translate-x-1/2";
+                                    if (index === 0) {
+                                        translateClass = "translate-x-0";
+                                    } else if (index === currentData.length - 1) {
+                                        translateClass = "-translate-x-full";
+                                    }
+                                    return (
+                                        <div 
+                                            key={`${point.label}-lbl-${index}`} 
+                                            className={cn("absolute text-center transition-all duration-300", translateClass)}
+                                            style={{ left: `${xPercent}%` }}
+                                        >
+                                            <span className="whitespace-nowrap text-[10px] sm:text-xs text-caption-1 text-gray-5">
+                                                {point.label}
+                                            </span>
+                                        </div>
+                                    );
+                                })}
                             </div>
                         </div>
                     </div>

@@ -10,6 +10,7 @@ import { getDefaultSettingsForm } from "@/features/settings/api";
 import { ActivityChart } from "@/features/dashboard/components/activity-chart";
 import { DepartmentChart } from "@/features/dashboard/components/department-chart";
 import { RecentAlumniTable } from "@/features/dashboard/components/recent-alumni-table";
+import { RecentSpacesTable } from "@/features/dashboard/components/recent-spaces-table";
 import { StatCardsRow } from "@/features/dashboard/components/stat-cards-row";
 import { StatusBanner } from "@/features/dashboard/components/status-banner";
 import { SidebarToggle } from "@/components/layout/sidebar-toggle";
@@ -66,7 +67,10 @@ export async function DashboardPage() {
         <DepartmentChart departments={departmentDistribution} />
       </div>
 
-      <RecentAlumniTable alumni={recentAlumni} />
+      <div className="flex flex-col gap-5">
+        <RecentAlumniTable alumni={recentAlumni} />
+        <RecentSpacesTable />
+      </div>
     </div>
   );
 }

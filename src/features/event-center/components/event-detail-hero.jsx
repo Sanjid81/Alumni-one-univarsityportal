@@ -162,9 +162,9 @@ export function EventDetailHero({ event }) {
           </div>
         </div>
       </div>
-
-      <div className="relative aspect-[356/190] w-full min-h-[190px] flex-1 overflow-hidden rounded-md lg:aspect-auto lg:min-h-0 lg:min-w-0 lg:self-stretch">
-        <Image src={event.heroImageSrc} alt={event.title} fill className="object-cover" sizes="(max-width: 1024px) 100vw, 50vw" priority/>
+      
+      <div className="relative aspect-[356/250] w-full min-h-[250px] flex-1 overflow-hidden rounded-md lg:aspect-auto lg:min-h-0 lg:min-w-0 lg:self-stretch">
+        <Image src={event.heroImageSrc} alt={event.title} fill className="object-contain object-center" sizes="(max-width: 1024px) 100vw, 50vw" priority/>
       </div>
     </div>);
 }

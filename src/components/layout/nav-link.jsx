@@ -26,7 +26,7 @@ function navItemClassName(isActive, disabled) {
         !isActive &&
         "text-menu-2 text-gray-5 hover:text-gray-10");
 }
-export function NavLink({ item }) {
+export function NavLink({ item, onClick }) {
     const pathname = usePathname();
     if (item.disabled || !item.href) {
         return (<span className={navItemClassName(false, true)} aria-disabled="true" title="Coming soon">
@@ -38,7 +38,7 @@ export function NavLink({ item }) {
     const isActive = item.href === "/"
         ? pathname === "/"
         : pathname === item.href || pathname.startsWith(`${item.href}/`);
-    return (<Link href={item.href} className={navItemClassName(isActive)} aria-current={isActive ? "page" : undefined}>
+    return (<Link href={item.href} onClick={onClick} className={navItemClassName(isActive)} aria-current={isActive ? "page" : undefined}>
       {getNavIcon(item.iconKey)}
       <span className="flex-1">{item.label}</span>
       {item.badge && <Badge variant="count">{item.badge}</Badge>}

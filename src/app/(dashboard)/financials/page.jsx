@@ -1,678 +1,412 @@
 "use client";
 
-import { useState, useEffect, useRef, useMemo } from "react";
-import { Breadcrumbs } from "@/components/ui/breadcrumbs";
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { StatCard } from "@/components/ui/stat-card";
+import { useState } from "react";
+import Link from "next/link";
 import { 
+    ChevronLeft, 
+    Check, 
+    ArrowRight, 
+    AlertTriangle, 
+    CreditCard, 
+    Building2, 
+    CheckCircle2, 
     Download, 
-    Plus, 
-    Search, 
-    Filter, 
-    MoreHorizontal, 
-    Pencil, 
-    Trash2, 
-    Clock, 
-    CheckCircle, 
-    XCircle,
-    ArrowUpRight,
-    ArrowDownRight,
-    TrendingUp
+    Home, 
+    QrCode,
+    Sparkles
 } from "lucide-react";
 import Swal from "sweetalert2";
-import { cn } from "@/lib/cn";
-import { CareersStatCardsRow } from "@/features/careers-hub/components/careers-stat-cards-row";
-import { careersStats } from "@/data/careers";
 
 export default function FinancialsPage() {
-    // -------------------------------------------------------------
-    // State for Transactions History (Monthly Overview)
-    // -------------------------------------------------------------
-    const [historyList, setHistoryList] = useState([
-        { uid: "hist-1", id: "TXN-2025-1048", month: "Jan 2025", revenue: 420000, expenses: 180000, status: "Pending" },
-        { uid: "hist-2", id: "TXN-2025-1047", month: "Feb 2025", revenue: 510000, expenses: 210000, status: "Pending" },
-        { uid: "hist-3", id: "TXN-2025-1046", month: "Apr 2025", revenue: 680000, expenses: 275000, status: "Pending" },
-        { uid: "hist-4", id: "TXN-2025-1045", month: "May 2025", revenue: 590000, expenses: 275000, status: "Pending" },
-        { uid: "hist-5", id: "TXN-2025-1044", month: "Jun 2025", revenue: 820000, expenses: 360000, status: "Complete" },
-    ]);
-    const [historySearch, setHistorySearch] = useState("");
-    const [historyStatusFilter, setHistoryStatusFilter] = useState("all");
-    const [isHistoryFilterOpen, setIsHistoryFilterOpen] = useState(false);
-    const historyFilterRef = useRef(null);
+    const [step, setStep] = useState(1); // 1: Details, 2: Review, 3: Receipt
+    const [selectedMethod, setSelectedMethod] = useState("bkash"); // bkash, bank, card
+    const [packageDetails, setPackageDetails] = useState({
+        name: "Alumni One Premium",
+        dueDate: "31 July 2026",
+        dueAmount: "300 BDT",
+        totalPaid: "300 BDT"
+    });
 
-    // -------------------------------------------------------------
-    // State for Recent Transactions (Individual Contributors)
-    // -------------------------------------------------------------
-    const [recentList, setRecentList] = useState([
-        { uid: "rec-1", id: "TXN-2025-1048", contributor: "Moinul Hasan", category: "Alumni Donation", department: "CSE", amount: 25000, date: "Jun 12, 2025", status: "Completed" },
-        { uid: "rec-2", id: "TXN-2025-1044", contributor: "Taslima Akter", category: "Sponsorship", department: "BBA", amount: 150000, date: "Jun 10, 2025", status: "Completed" },
-        { uid: "rec-3", id: "TXN-2025-1043", contributor: "Anika Rahman", category: "Student Aid", department: "CSE", amount: 25000, date: "Jun 12, 2025", status: "Completed" },
-        { uid: "rec-4", id: "TXN-2025-1044", contributor: "Sabbir Hosen", category: "Alumni Donation", department: "CSE", amount: 25000, date: "Jun 12, 2025", status: "Pending" },
-        { uid: "rec-5", id: "TXN-2025-1043", contributor: "Fahim Chowdhury", category: "Event Funding", department: "BBA", amount: 75000, date: "Jun 10, 2025", status: "Completed" },
-    ]);
-    const [recentSearch, setRecentSearch] = useState("");
-    const [recentStatusFilter, setRecentStatusFilter] = useState("all");
-    const [isRecentFilterOpen, setIsRecentFilterOpen] = useState(false);
-    const recentFilterRef = useRef(null);
-
-    // -------------------------------------------------------------
-    // Action Dropdowns Control
-    // -------------------------------------------------------------
-    const [activeDropdown, setActiveDropdown] = useState(null); // format: "history-{id}" or "recent-{id}"
-    const dropdownRef = useRef(null);
-
-    // Close dropdowns & filters when clicking outside
-    useEffect(() => {
-        const handleOutsideClick = (e) => {
-            if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
-                setActiveDropdown(null);
-            }
-            if (historyFilterRef.current && !historyFilterRef.current.contains(e.target)) {
-                setIsHistoryFilterOpen(false);
-            }
-            if (recentFilterRef.current && !recentFilterRef.current.contains(e.target)) {
-                setIsRecentFilterOpen(false);
-            }
-        };
-        document.addEventListener("mousedown", handleOutsideClick);
-        return () => document.removeEventListener("mousedown", handleOutsideClick);
-    }, []);
-
-    // -------------------------------------------------------------
-    // Search / Filter Calculations
-    // -------------------------------------------------------------
-    const filteredHistory = useMemo(() => {
-        return historyList.filter(item => {
-            const query = historySearch.toLowerCase();
-            const matchesSearch = item.id.toLowerCase().includes(query) || item.month.toLowerCase().includes(query);
-            const matchesFilter = historyStatusFilter === "all" || item.status.toLowerCase() === historyStatusFilter.toLowerCase();
-            return matchesSearch && matchesFilter;
-        });
-    }, [historyList, historySearch, historyStatusFilter]);
-
-    const filteredRecent = useMemo(() => {
-        return recentList.filter(item => {
-            const query = recentSearch.toLowerCase();
-            const matchesSearch = 
-                item.id.toLowerCase().includes(query) || 
-                item.contributor.toLowerCase().includes(query) ||
-                item.category.toLowerCase().includes(query) ||
-                item.department.toLowerCase().includes(query);
-            const matchesFilter = recentStatusFilter === "all" || item.status.toLowerCase() === recentStatusFilter.toLowerCase();
-            return matchesSearch && matchesFilter;
-        });
-    }, [recentList, recentSearch, recentStatusFilter]);
-
-    // -------------------------------------------------------------
-    // Summary Cards Stat Totals
-    // -------------------------------------------------------------
-    const totalRevenueSum = useMemo(() => {
-        return historyList.reduce((acc, curr) => acc + curr.revenue, 0);
-    }, [historyList]);
-
-    const totalExpensesSum = useMemo(() => {
-        return historyList.reduce((acc, curr) => acc + curr.expenses, 0);
-    }, [historyList]);
-
-    const pendingValue = useMemo(() => {
-        const pendingCount = recentList.filter(item => item.status === "Pending").length;
-        const pendingPercentage = recentList.length > 0 ? (pendingCount / recentList.length) * 100 : 0;
-        return `${pendingPercentage.toFixed(1)}%`;
-    }, [recentList]);
-
-    // -------------------------------------------------------------
-    // Handlers: Edit, Delete, Status Transitions
-    // -------------------------------------------------------------
-    const handleSetStatus = (table, id, newStatus) => {
-        setActiveDropdown(null);
-        if (table === "history") {
-            setHistoryList(prev => prev.map(item => item.uid === id ? { ...item, status: newStatus } : item));
-        } else {
-            setRecentList(prev => prev.map(item => item.uid === id ? { ...item, status: newStatus } : item));
-        }
-        Swal.fire({
-            title: "Status Updated",
-            text: `Transaction status updated to ${newStatus} successfully.`,
-            icon: "success",
-            timer: 1500,
-            showConfirmButton: false
-        });
-    };
-
-    const handleDelete = (table, id) => {
-        setActiveDropdown(null);
-        Swal.fire({
-            title: "Are you sure?",
-            text: `Do you want to delete this ${table === "history" ? "monthly record" : "contributor transaction"}?`,
-            icon: "warning",
-            showCancelButton: true,
-            confirmButtonColor: "#ef4444",
-            cancelButtonColor: "#717485",
-            confirmButtonText: "Yes, delete it!"
-        }).then((result) => {
-            if (result.isConfirmed) {
-                if (table === "history") {
-                    setHistoryList(prev => prev.filter(item => item.uid !== id));
-                } else {
-                    setRecentList(prev => prev.filter(item => item.uid !== id));
-                }
-                Swal.fire({
-                    title: "Deleted!",
-                    text: "Record has been removed successfully.",
-                    icon: "success",
-                    timer: 1500,
-                    showConfirmButton: false
-                });
-            }
-        });
-    };
-
-    const handleEdit = (table, item) => {
-        setActiveDropdown(null);
-        if (table === "history") {
-            Swal.fire({
-                title: "Edit Monthly Record",
-                html: `
-                    <div class="text-left flex flex-col gap-3">
-                        <div>
-                            <label class="text-body-2 font-semibold text-gray-7">Month</label>
-                            <input id="edit-month" class="w-full mt-1 border rounded px-3 py-2 text-body-1" value="${item.month}">
-                        </div>
-                        <div>
-                            <label class="text-body-2 font-semibold text-gray-7">Revenue (৳)</label>
-                            <input id="edit-revenue" type="number" class="w-full mt-1 border rounded px-3 py-2 text-body-1" value="${item.revenue}">
-                        </div>
-                        <div>
-                            <label class="text-body-2 font-semibold text-gray-7">Expenses (৳)</label>
-                            <input id="edit-expenses" type="number" class="w-full mt-1 border rounded px-3 py-2 text-body-1" value="${item.expenses}">
-                        </div>
-                    </div>
-                `,
-                showCancelButton: true,
-                confirmButtonText: "Save",
-                confirmButtonColor: "#4b5af5",
-                preConfirm: () => {
-                    const month = document.getElementById("edit-month").value;
-                    const revenue = parseInt(document.getElementById("edit-revenue").value) || 0;
-                    const expenses = parseInt(document.getElementById("edit-expenses").value) || 0;
-                    if (!month) {
-                        Swal.showValidationMessage("Month is required");
-                        return false;
-                    }
-                    return { month, revenue, expenses };
-                }
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    setHistoryList(prev => prev.map(i => i.uid === item.uid ? { ...i, ...result.value } : i));
-                    Swal.fire({
-                        title: "Updated",
-                        text: "Monthly record updated successfully.",
-                        icon: "success",
-                        timer: 1500,
-                        showConfirmButton: false
-                    });
-                }
-            });
-        } else {
-            Swal.fire({
-                title: "Edit Contributor Transaction",
-                html: `
-                    <div class="text-left flex flex-col gap-3">
-                        <div>
-                            <label class="text-body-2 font-semibold text-gray-7">Contributor Name</label>
-                            <input id="edit-contrib" class="w-full mt-1 border rounded px-3 py-2 text-body-1" value="${item.contributor}">
-                        </div>
-                        <div>
-                            <label class="text-body-2 font-semibold text-gray-7">Category</label>
-                            <input id="edit-category" class="w-full mt-1 border rounded px-3 py-2 text-body-1" value="${item.category}">
-                        </div>
-                        <div>
-                            <label class="text-body-2 font-semibold text-gray-7">Department</label>
-                            <input id="edit-dept" class="w-full mt-1 border rounded px-3 py-2 text-body-1" value="${item.department}">
-                        </div>
-                        <div>
-                            <label class="text-body-2 font-semibold text-gray-7">Amount (৳)</label>
-                            <input id="edit-amount" type="number" class="w-full mt-1 border rounded px-3 py-2 text-body-1" value="${item.amount}">
-                        </div>
-                    </div>
-                `,
-                showCancelButton: true,
-                confirmButtonText: "Save",
-                confirmButtonColor: "#4b5af5",
-                preConfirm: () => {
-                    const contributor = document.getElementById("edit-contrib").value;
-                    const category = document.getElementById("edit-category").value;
-                    const department = document.getElementById("edit-dept").value;
-                    const amount = parseInt(document.getElementById("edit-amount").value) || 0;
-                    if (!contributor) {
-                        Swal.showValidationMessage("Contributor name is required");
-                        return false;
-                    }
-                    return { contributor, category, department, amount };
-                }
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    setRecentList(prev => prev.map(i => i.uid === item.uid ? { ...i, ...result.value } : i));
-                    Swal.fire({
-                        title: "Updated",
-                        text: "Contributor transaction updated successfully.",
-                        icon: "success",
-                        timer: 1500,
-                        showConfirmButton: false
-                    });
-                }
-            });
-        }
-    };
-
-    // -------------------------------------------------------------
-    // Add New Entry Modal Trigger
-    // -------------------------------------------------------------
-    const handleNewEntry = () => {
-        Swal.fire({
-            title: "New Contributor Entry",
-            html: `
-                <div class="text-left flex flex-col gap-3">
-                    <div>
-                        <label class="text-body-2 font-semibold text-gray-7">Contributor Name</label>
-                        <input id="new-contrib" class="w-full mt-1 border rounded px-3 py-2 text-body-1" placeholder="e.g. Asfak Khan">
-                    </div>
-                    <div>
-                        <label class="text-body-2 font-semibold text-gray-7">Category</label>
-                        <select id="new-category" class="w-full mt-1 border rounded px-3 py-2 text-body-1">
-                            <option value="Alumni Donation">Alumni Donation</option>
-                            <option value="Sponsorship">Sponsorship</option>
-                            <option value="Student Aid">Student Aid</option>
-                            <option value="Event Funding">Event Funding</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="text-body-2 font-semibold text-gray-7">Department</label>
-                        <input id="new-dept" class="w-full mt-1 border rounded px-3 py-2 text-body-1" placeholder="e.g. CSE">
-                    </div>
-                    <div>
-                        <label class="text-body-2 font-semibold text-gray-7">Amount (৳)</label>
-                        <input id="new-amount" type="number" class="w-full mt-1 border rounded px-3 py-2 text-body-1" placeholder="e.g. 5000">
-                    </div>
+    const paymentMethods = [
+        {
+            id: "bkash",
+            title: "bKash",
+            description: "Pay securley using your bKash account",
+            logo: (
+                <div className="flex size-10 items-center justify-center rounded-lg bg-pink-50 text-pink-600 font-bold text-sm shrink-0">
+                    bk
                 </div>
-            `,
-            showCancelButton: true,
-            confirmButtonText: "Add Transaction",
-            confirmButtonColor: "#4b5af5",
-            preConfirm: () => {
-                const contributor = document.getElementById("new-contrib").value;
-                const category = document.getElementById("new-category").value;
-                const department = document.getElementById("new-dept").value || "N/A";
-                const amount = parseInt(document.getElementById("new-amount").value) || 0;
-                if (!contributor) {
-                    Swal.showValidationMessage("Contributor name is required");
-                    return false;
+            )
+        },
+        {
+            id: "bank",
+            title: "Bank Transfer",
+            description: "Pay securley using your bKash account",
+            logo: (
+                <div className="flex size-10 items-center justify-center rounded-lg bg-blue-50 text-blue-600 shrink-0">
+                    <Building2 className="size-5" />
+                </div>
+            )
+        },
+        {
+            id: "card",
+            title: "Card Payment",
+            description: "Pay securley using your bKash account",
+            logo: (
+                <div className="flex size-10 items-center justify-center rounded-lg bg-purple-50 text-purple-600 shrink-0">
+                    <CreditCard className="size-5" />
+                </div>
+            )
+        }
+    ];
+
+    const handleContinue = () => {
+        if (step === 1) {
+            setStep(2);
+        } else if (step === 2) {
+            Swal.fire({
+                title: "Processing Payment...",
+                html: "Please wait while we confirm your payment.",
+                timer: 2000,
+                timerProgressBar: true,
+                didOpen: () => {
+                    Swal.showLoading();
                 }
-                return { contributor, category, department, amount };
-            }
-        }).then((res) => {
-            if (res.isConfirmed) {
-                const newId = `TXN-2025-${Math.floor(1000 + Math.random() * 9000)}`;
-                const today = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-                setRecentList(prev => [
-                    { uid: `rec-${Math.random().toString(36).substr(2, 9)}`, id: newId, ...res.value, date: today, status: "Pending" },
-                    ...prev
-                ]);
+            }).then(() => {
+                setStep(3);
                 Swal.fire({
-                    title: "Created",
-                    text: "New contributor transaction added successfully.",
+                    title: "Payment Successful!",
+                    text: "Your subscription has been renewed.",
                     icon: "success",
                     timer: 1500,
                     showConfirmButton: false
                 });
-            }
-        });
+            });
+        }
     };
 
-    const handleExportLedger = () => {
-        console.log("handleExportLedger called");
-        Swal.fire({
-            title: "Export Ledger",
-            text: "Exporting all ledger transaction items to Excel format...",
-            icon: "info",
-            timer: 1500,
-            showConfirmButton: false
-        });
+    const handleCancel = () => {
+        if (step > 1) {
+            setStep(step - 1);
+        } else {
+            Swal.fire({
+                title: "Cancel Payment?",
+                text: "Are you sure you want to cancel the transaction?",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#1158e5",
+                cancelButtonColor: "#ef4444",
+                confirmButtonText: "Yes, cancel it"
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = "/";
+                }
+            });
+        }
     };
 
     return (
-        <div className="flex flex-col gap-5 pb-6">
-            <div className="px-6 pt-8">
-                <Breadcrumbs items={[
-                    { label: "Dashboard", href: "/" },
-                    { label: "Overview" },
-                ]}/>
-            </div>
-
-            <div className="px-6 flex flex-col gap-6">
-                {/* Header section matching exact copy */}
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                    <div className="flex flex-col gap-2">
-                        <h1 className="text-title-1 text-gray-10">Financial Overview</h1>
-                        <p className="text-body-1 text-gray-5">
-                            Track donations, scholarship funds, and institutional giving trends.
+        <div className="flex flex-col gap-6 p-6 w-full">
+            {/* Header */}
+            <div className="flex flex-col gap-4">
+                <div className="flex items-center gap-3">
+                    <Link 
+                        href="/" 
+                        className="flex size-9 items-center justify-center rounded-lg border border-border bg-white text-gray-5 transition-colors hover:bg-neutral-grey"
+                    >
+                        <ChevronLeft className="size-5" />
+                    </Link>
+                    <div className="flex flex-col">
+                        <h1 className="text-title-1 text-gray-10 font-bold">Make Payment</h1>
+                        <p className="text-body-2 text-gray-5">
+                            Manage your payments, dues, and financial records — all in one place.
                         </p>
                     </div>
-                    <div className="flex items-center gap-3">
-                        <Button variant="secondary" className="shrink-0 border bg-white cursor-pointer" onClick={handleExportLedger}>
-                            <Download className="size-icon-md" strokeWidth={1.5}/>
-                            Export Ledger
-                        </Button>
-                        <Button className="shrink-0 bg-gray-10 text-white hover:bg-gray-10/95 cursor-pointer flex items-center gap-1.5" onClick={handleNewEntry}>
-                            <Plus className="size-4" strokeWidth={2}/>
-                            New Entry
-                        </Button>
+                </div>
+            </div>
+
+            {/* Stepper progress bar */}
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                <div className={`flex items-center gap-3 rounded-xl border p-2 bg-white transition-all ${
+                    step === 1 ? "border-accent-blue ring-2 ring-accent-blue/10" : "border-border"
+                }`}>
+                    <div className={`flex size-8 items-center justify-center rounded-full font-bold text-sm ${
+                        step >= 1 ? "bg-accent-blue text-white" : "bg-gray-100 text-gray-400"
+                    }`}>
+                        1
                     </div>
+                    <span className="text-button-1 font-semibold text-gray-10">Payment Details</span>
                 </div>
 
-                <CareersStatCardsRow stats={careersStats.map(s => ({ ...s, href: "/financials" }))}/>
-
-                
-
-                {/* Table 1: Transactions History (Monthly Overview) */}
-                <Card className="p-3 flex flex-col gap-4 bg-white">
-                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                        <div className="flex flex-col gap-1">
-                            <h2 className="text-card-title-1 text-gray-10">Transactions History</h2>
-                            <p className="text-body-3 text-gray-5">Latest donations and fund transfers</p>
-                        </div>
-                        
-                        <div className="flex items-center gap-2.5">
-                            <div className="relative w-full sm:w-[260px] flex items-center">
-                                <Search className="size-4 text-gray-5 absolute left-3 pointer-events-none" />
-                                <input 
-                                    type="text" 
-                                    placeholder="Search donor or Transaction ID" 
-                                    value={historySearch}
-                                    onChange={(e) => setHistorySearch(e.target.value)}
-                                    className="h-9 w-full rounded-md border border-border bg-white pl-9 pr-4 text-[13px] text-gray-10 focus:outline-none focus:ring-2 focus:ring-accent-blue/30"
-                                />
-                            </div>
-
-                            <div ref={historyFilterRef} className="relative">
-                                <Button 
-                                    variant="secondary" 
-                                    onClick={() => setIsHistoryFilterOpen(!isHistoryFilterOpen)}
-                                    className="flex items-center gap-2 cursor-pointer border bg-white h-9 py-1 px-3.5"
-                                >
-                                    <Filter className="size-3.5" strokeWidth={1.5}/>
-                                    {historyStatusFilter === "all" ? "Filter" : `Filter: ${historyStatusFilter}`}
-                                </Button>
-                                {isHistoryFilterOpen && (
-                                    <div className="absolute right-0 top-full z-20 mt-1 min-w-[150px] rounded-md border border-border bg-white p-1.5 shadow-menu text-body-3 text-gray-7">
-                                        {["all", "Pending", "Complete"].map((status) => (
-                                            <button 
-                                                key={status}
-                                                type="button"
-                                                onClick={() => {
-                                                    setHistoryStatusFilter(status);
-                                                    setIsHistoryFilterOpen(false);
-                                                }}
-                                                className={cn(
-                                                    "flex w-full items-center px-3 py-1.5 text-left rounded-sm transition-colors cursor-pointer text-[13px]",
-                                                    historyStatusFilter === status ? "bg-accent-blue/10 text-accent-blue font-medium" : "hover:bg-neutral-grey hover:text-gray-10"
-                                                )}
-                                            >
-                                                {status === "all" ? "All Statuses" : status}
-                                            </button>
-                                        ))}
-                                    </div>
-                                )}
-                            </div>
-                        </div>
+                <div className={`flex items-center gap-3 rounded-xl border p-4 bg-white transition-all ${
+                    step === 2 ? "border-accent-blue ring-2 ring-accent-blue/10" : "border-border"
+                }`}>
+                    <div className={`flex size-8 items-center justify-center rounded-full font-bold text-sm ${
+                        step >= 2 ? "bg-accent-blue text-white" : "bg-gray-100 text-gray-400"
+                    }`}>
+                        2
                     </div>
+                    <span className="text-button-1 font-semibold text-gray-10">Review & Confirm</span>
+                </div>
 
-                    <div className="overflow-x-auto border border-border rounded-lg">
-                        <table className="w-full text-left text-body-3 border-collapse whitespace-nowrap">
-                            <thead>
-                                <tr className="bg-surface border-b border-border text-gray-5 text-[11px] font-bold uppercase tracking-wider">
-                                    <th className="px-4 py-3">Transaction ID</th>
-                                    <th className="px-4 py-3">Month</th>
-                                    <th className="px-4 py-3">Revenue</th>
-                                    <th className="px-4 py-3">Expenses</th>
-                                    <th className="px-4 py-3">Status</th>
-                                    <th className="px-4 py-3 text-right">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-border text-[13px]">
-                                {filteredHistory.length === 0 ? (
-                                    <tr>
-                                        <td colSpan={6} className="px-4 py-12 text-center text-gray-5 font-medium">No monthly records match your query.</td>
-                                    </tr>
-                                ) : (
-                                    filteredHistory.map((item) => (
-                                        <tr key={item.uid} className="hover:bg-surface/50 border-b border-border transition-colors">
-                                            <td className="px-4 py-3.5 font-semibold text-gray-10">{item.id}</td>
-                                            <td className="px-4 py-3.5 text-gray-7">{item.month}</td>
-                                            <td className="px-4 py-3.5 text-gray-10 font-medium">৳ {item.revenue.toLocaleString()}</td>
-                                            <td className="px-4 py-3.5 text-gray-5">৳ {item.expenses.toLocaleString()}</td>
-                                            <td className="px-4 py-3.5">
-                                                <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-gray-10">
-                                                    <span className={cn(
-                                                        "size-2 rounded-full",
-                                                        item.status === "Complete" ? "bg-emerald-500" : item.status === "Pending" ? "bg-amber-500" : "bg-red-500"
-                                                    )} />
-                                                    {item.status}
-                                                </span>
-                                            </td>
-                                            <td className="px-4 py-3.5 text-right relative">
-                                                <button 
-                                                    type="button" 
-                                                    onClick={() => setActiveDropdown(activeDropdown === item.uid ? null : item.uid)}
-                                                    className="p-1 hover:bg-surface rounded text-gray-5 hover:text-gray-10 cursor-pointer"
-                                                >
-                                                    <MoreHorizontal className="size-4" />
-                                                </button>
-
-                                                {activeDropdown === item.uid && (
-                                                    <div ref={dropdownRef} className="absolute right-4 top-full z-20 mt-1 min-w-[140px] rounded-md border border-border bg-white p-1.5 shadow-menu text-body-3 text-left">
-                                                        <button 
-                                                            type="button" 
-                                                            onClick={() => handleEdit("history", item)}
-                                                            className="flex w-full items-center gap-2 px-2.5 py-1.5 text-gray-7 hover:bg-neutral-grey rounded-sm cursor-pointer"
-                                                        >
-                                                            <Pencil className="size-3.5" />
-                                                            Edit
-                                                        </button>
-                                                        <button 
-                                                            type="button" 
-                                                            onClick={() => handleDelete("history", item.uid)}
-                                                            className="flex w-full items-center gap-2 px-2.5 py-1.5 text-red-600 hover:bg-red-50/50 rounded-sm cursor-pointer"
-                                                        >
-                                                            <Trash2 className="size-3.5" />
-                                                            Delete
-                                                        </button>
-                                                        <div className="border-t border-border/80 my-1 pt-1">
-                                                            <button 
-                                                                type="button" 
-                                                                onClick={() => handleSetStatus("history", item.uid, "Pending")}
-                                                                className="flex w-full items-center gap-2 px-2.5 py-1.5 text-amber-600 hover:bg-amber-50/30 rounded-sm cursor-pointer text-[12px]"
-                                                            >
-                                                                Set Pending
-                                                            </button>
-                                                            <button 
-                                                                type="button" 
-                                                                onClick={() => handleSetStatus("history", item.uid, "Complete")}
-                                                                className="flex w-full items-center gap-2 px-2.5 py-1.5 text-emerald-600 hover:bg-emerald-50/30 rounded-sm cursor-pointer text-[12px]"
-                                                            >
-                                                                Set Complete
-                                                            </button>
-                                                            <button 
-                                                                type="button" 
-                                                                onClick={() => handleSetStatus("history", item.uid, "Reject")}
-                                                                className="flex w-full items-center gap-2 px-2.5 py-1.5 text-red-600 hover:bg-red-50/30 rounded-sm cursor-pointer text-[12px]"
-                                                            >
-                                                                Set Reject
-                                                            </button>
-                                                        </div>
-                                                    </div>
-                                                )}
-                                            </td>
-                                        </tr>
-                                    ))
-                                )}
-                            </tbody>
-                        </table>
+                <div className={`flex items-center gap-3 rounded-xl border p-4 bg-white transition-all ${
+                    step === 3 ? "border-accent-blue ring-2 ring-accent-blue/10" : "border-border"
+                }`}>
+                    <div className={`flex size-8 items-center justify-center rounded-full font-bold text-sm ${
+                        step >= 3 ? "bg-accent-blue text-white" : "bg-gray-100 text-gray-400"
+                    }`}>
+                        3
                     </div>
-                </Card>
-
-                {/* Table 2: Recent Transactions (Individual Contributions) */}
-                <Card className="p-3 flex flex-col gap-4 bg-white">
-                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                        <div className="flex flex-col gap-1">
-                            <h2 className="text-card-title-1 text-gray-10">Recent Transactions</h2>
-                            <p className="text-body-3 text-gray-5">Latest donations and fund transfers</p>
-                        </div>
-                        
-                        <div className="flex items-center gap-2.5">
-                            <div className="relative w-full sm:w-[260px] flex items-center">
-                                <Search className="size-4 text-gray-5 absolute left-3 pointer-events-none" />
-                                <input 
-                                    type="text" 
-                                    placeholder="Search donor or Transaction ID" 
-                                    value={recentSearch}
-                                    onChange={(e) => setRecentSearch(e.target.value)}
-                                    className="h-9 w-full rounded-md border border-border bg-white pl-9 pr-4 text-[13px] text-gray-10 focus:outline-none focus:ring-2 focus:ring-accent-blue/30"
-                                />
-                            </div>
-
-                            <div ref={recentFilterRef} className="relative">
-                                <Button 
-                                    variant="secondary" 
-                                    onClick={() => setIsRecentFilterOpen(!isRecentFilterOpen)}
-                                    className="flex items-center gap-2 cursor-pointer border bg-white h-9 py-1 px-3.5"
-                                >
-                                    <Filter className="size-3.5" strokeWidth={1.5}/>
-                                    {recentStatusFilter === "all" ? "Filter" : `Filter: ${recentStatusFilter}`}
-                                </Button>
-                                {isRecentFilterOpen && (
-                                    <div className="absolute right-0 top-full z-20 mt-1 min-w-[150px] rounded-md border border-border bg-white p-1.5 shadow-menu text-body-3 text-gray-7">
-                                        {["all", "Pending", "Completed", "Rejected"].map((status) => (
-                                            <button 
-                                                key={status}
-                                                type="button"
-                                                onClick={() => {
-                                                    setRecentStatusFilter(status);
-                                                    setIsRecentFilterOpen(false);
-                                                }}
-                                                className={cn(
-                                                    "flex w-full items-center px-3 py-1.5 text-left rounded-sm transition-colors cursor-pointer text-[13px]",
-                                                    recentStatusFilter === status ? "bg-accent-blue/10 text-accent-blue font-medium" : "hover:bg-neutral-grey hover:text-gray-10"
-                                                )}
-                                            >
-                                                {status === "all" ? "All Statuses" : status}
-                                            </button>
-                                        ))}
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="overflow-x-auto border border-border rounded-lg">
-                        <table className="w-full text-left text-body-3 border-collapse whitespace-nowrap">
-                            <thead>
-                                <tr className="bg-surface border-b border-border text-gray-5 text-[11px] font-bold uppercase tracking-wider">
-                                    <th className="px-4 py-3">Transaction ID</th>
-                                    <th className="px-4 py-3">Contributor</th>
-                                    <th className="px-4 py-3">Category</th>
-                                    <th className="px-4 py-3">Department</th>
-                                    <th className="px-4 py-3">Amount</th>
-                                    <th className="px-4 py-3">Date</th>
-                                    <th className="px-4 py-3">Status</th>
-                                    <th className="px-4 py-3 text-right">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-border text-[13px]">
-                                {filteredRecent.length === 0 ? (
-                                    <tr>
-                                        <td colSpan={8} className="px-4 py-12 text-center text-gray-5 font-medium">No contributor transactions match your query.</td>
-                                    </tr>
-                                ) : (
-                                    filteredRecent.map((item) => (
-                                        <tr key={item.uid} className="hover:bg-surface/50 border-b border-border transition-colors">
-                                            <td className="px-4 py-3.5 font-semibold text-gray-10">{item.id}</td>
-                                            <td className="px-4 py-3.5 text-gray-10 font-medium">{item.contributor}</td>
-                                            <td className="px-4 py-3.5 text-gray-5">{item.category}</td>
-                                            <td className="px-4 py-3.5 text-gray-5">{item.department}</td>
-                                            <td className="px-4 py-3.5 text-gray-10 font-medium">৳ {item.amount.toLocaleString()}</td>
-                                            <td className="px-4 py-3.5 text-gray-5">{item.date}</td>
-                                            <td className="px-4 py-3.5">
-                                                <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-gray-10">
-                                                    <span className={cn(
-                                                        "size-2 rounded-full",
-                                                        item.status === "Completed" ? "bg-emerald-500" : item.status === "Pending" ? "bg-amber-500" : "bg-red-500"
-                                                    )} />
-                                                    {item.status}
-                                                </span>
-                                            </td>
-                                            <td className="px-4 py-3.5 text-right relative">
-                                                <button 
-                                                    type="button" 
-                                                    onClick={() => setActiveDropdown(activeDropdown === item.uid ? null : item.uid)}
-                                                    className="p-1 hover:bg-surface rounded text-gray-5 hover:text-gray-10 cursor-pointer"
-                                                >
-                                                    <MoreHorizontal className="size-4" />
-                                                </button>
-
-                                                {activeDropdown === item.uid && (
-                                                    <div ref={dropdownRef} className="absolute right-4 top-full z-20 mt-1 min-w-[140px] rounded-md border border-border bg-white p-1.5 shadow-menu text-body-3 text-left">
-                                                        <button 
-                                                            type="button" 
-                                                            onClick={() => handleEdit("recent", item)}
-                                                            className="flex w-full items-center gap-2 px-2.5 py-1.5 text-gray-7 hover:bg-neutral-grey rounded-sm cursor-pointer"
-                                                        >
-                                                            <Pencil className="size-3.5" />
-                                                            Edit
-                                                        </button>
-                                                        <button 
-                                                            type="button" 
-                                                            onClick={() => handleDelete("recent", item.uid)}
-                                                            className="flex w-full items-center gap-2 px-2.5 py-1.5 text-red-600 hover:bg-red-50/50 rounded-sm cursor-pointer"
-                                                        >
-                                                            <Trash2 className="size-3.5" />
-                                                            Delete
-                                                        </button>
-                                                        <div className="border-t border-border/80 my-1 pt-1">
-                                                            <button 
-                                                                 type="button" 
-                                                                 onClick={() => handleSetStatus("recent", item.uid, "Pending")}
-                                                                 className="flex w-full items-center gap-2 px-2.5 py-1.5 text-amber-600 hover:bg-amber-50/30 rounded-sm cursor-pointer text-[12px]"
-                                                             >
-                                                                 Set Pending
-                                                             </button>
-                                                             <button 
-                                                                 type="button" 
-                                                                 onClick={() => handleSetStatus("recent", item.uid, "Completed")}
-                                                                 className="flex w-full items-center gap-2 px-2.5 py-1.5 text-emerald-600 hover:bg-emerald-50/30 rounded-sm cursor-pointer text-[12px]"
-                                                             >
-                                                                 Set Completed
-                                                             </button>
-                                                             <button 
-                                                                 type="button" 
-                                                                 onClick={() => handleSetStatus("recent", item.uid, "Rejected")}
-                                                                 className="flex w-full items-center gap-2 px-2.5 py-1.5 text-red-600 hover:bg-red-50/30 rounded-sm cursor-pointer text-[12px]"
-                                                             >
-                                                                 Set Rejected
-                                                             </button>
-                                                        </div>
-                                                    </div>
-                                                )}
-                                            </td>
-                                        </tr>
-                                    ))
-                                )}
-                            </tbody>
-                        </table>
-                    </div>
-                </Card>
+                    <span className="text-button-1 font-semibold text-gray-10">Payment Receipts</span>
+                </div>
             </div>
+
+            {/* Quick Status / Details Card */}
+            <div className="rounded-xl border border-border bg-white p-5">
+                <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                    <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 flex-1">
+                        <div className="flex flex-col gap-1">
+                            <span className="text-[12px] font-medium text-accent-green uppercase tracking-wider">Package</span>
+                            <span className="text-card-title-2 text-gray-10 font-bold text-[14px]">{packageDetails.name}</span>
+                        </div>
+                        <div className="flex flex-col gap-1">
+                            <span className="text-[12px] font-medium text-gray-5 uppercase tracking-wider">Due Date</span>
+                            <span className="text-card-title-2 text-gray-10 font-semibold text-[14px]">{packageDetails.dueDate}</span>
+                        </div>
+                        <div className="flex flex-col gap-1">
+                            <span className="text-[12px] font-medium text-accent-red uppercase tracking-wider">Due Amount</span>
+                            <span className="text-card-title-2 text-gray-10 font-bold text-[14px]">{packageDetails.dueAmount}</span>
+                        </div>
+                        <div className="flex flex-col gap-1">
+                            <span className="text-[12px] font-medium text-accent-green uppercase tracking-wider">Total Paid</span>
+                            <span className="text-card-title-2 text-gray-10 font-bold text-[14px]">{packageDetails.totalPaid}</span>
+                        </div>
+                    </div>
+                    <button 
+                        onClick={handleContinue}
+                        className="inline-flex items-center justify-center gap-2 rounded-md border border-border bg-white px-4 py-2.5 text-button-2 font-semibold text-gray-10 transition-colors hover:bg-neutral-grey"
+                    >
+                        Make Payment
+                        <ArrowRight className="size-4" />
+                    </button>
+                </div>
+            </div>
+
+            {/* Dynamic Step Layouts */}
+            {step === 1 && (
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+                    {/* Left Column: Select Payment Method */}
+                    <div className="lg:col-span-2 flex flex-col gap-5">
+                        <div className="rounded-xl border border-border bg-white p-6 flex flex-col gap-6">
+                            <div className="flex flex-col">
+                                <h3 className="text-title-2 font-bold text-gray-10">Payment Method</h3>
+                                <p className="text-body-2 text-gray-5">Select your favourite payment method</p>
+                            </div>
+
+                            <div className="flex flex-col gap-4">
+                                {paymentMethods.map((method) => (
+                                    <button 
+                                        key={method.id}
+                                        onClick={() => setSelectedMethod(method.id)}
+                                        className={`flex items-center justify-between p-4 rounded-xl border text-left transition-all ${
+                                            selectedMethod === method.id 
+                                                ? "border-accent-blue bg-accent-blue/[0.02]" 
+                                                : "border-border hover:border-gray-300"
+                                        }`}
+                                    >
+                                        <div className="flex items-center gap-4">
+                                            {method.logo}
+                                            <div className="flex flex-col">
+                                                <span className="text-button-1 font-semibold text-gray-10">{method.title}</span>
+                                                <span className="text-body-2 text-gray-5">{method.description}</span>
+                                            </div>
+                                        </div>
+                                        <div className={`flex size-6 items-center justify-center rounded-full border transition-all ${
+                                            selectedMethod === method.id 
+                                                ? "border-accent-blue bg-accent-blue text-white" 
+                                                : "border-gray-300 bg-white"
+                                        }`}>
+                                            {selectedMethod === method.id && <Check className="size-4" strokeWidth={3} />}
+                                        </div>
+                                    </button>
+                                ))}
+                            </div>
+
+                            {/* Alert Warning Box */}
+                            <div className="flex gap-3 rounded-lg border border-accent-orange/20 bg-accent-orange/[0.04] p-4 text-accent-orange">
+                                <AlertTriangle className="size-5 shrink-0" />
+                                <p className="text-body-2 text-gray-10 font-medium">
+                                    You will be redirected to the selected payment gateway. Do not close the payment window until your payment is confirmed.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Right Column: Checkout Summary Box */}
+                    <div className="flex flex-col gap-5">
+                        <div className="rounded-xl border border-border bg-white p-6 flex flex-col gap-6">
+                            <div className="flex flex-col">
+                                <h3 className="text-title-2 font-bold text-gray-10">Payment Method</h3>
+                                <p className="text-body-2 text-gray-5">Select your favourite payment method</p>
+                            </div>
+
+                            {/* Details table */}
+                            <div className="flex flex-col gap-3.5">
+                                <div className="flex justify-between items-center text-body-2">
+                                    <span className="text-gray-5">Package</span>
+                                    <span className="font-semibold text-gray-10">Alumni One Premium</span>
+                                </div>
+                                <div className="flex justify-between items-center text-body-2">
+                                    <span className="text-gray-5">Due Date</span>
+                                    <span className="font-semibold text-gray-10">31 July, 2026</span>
+                                </div>
+                                <div className="flex justify-between items-center text-body-2">
+                                    <span className="text-gray-5">Total Payment</span>
+                                    <span className="font-semibold text-gray-10">300 BDT</span>
+                                </div>
+                            </div>
+
+                            <hr className="border-border" />
+
+                            {/* Highlighted Amount */}
+                            <div className="flex justify-between items-center">
+                                <span className="text-button-1 font-semibold text-gray-10">Payment Method</span>
+                                <span className="text-title-2 font-bold text-gray-10">30,000 BDT</span>
+                            </div>
+
+                            {/* Action Buttons */}
+                            <div className="flex flex-col sm:flex-row gap-3">
+                                <button 
+                                    onClick={handleCancel}
+                                    className="flex-1 rounded-md bg-gray-50 border border-border py-3 text-button-2 font-semibold text-gray-10 transition-colors hover:bg-neutral-grey"
+                                >
+                                    Cancel
+                                </button>
+                                <button 
+                                    onClick={handleContinue}
+                                    className="flex-2 rounded-md bg-gray-10 py-3 px-4 text-button-2 font-semibold text-white transition-colors hover:bg-gray-10/90 flex items-center justify-center gap-2"
+                                >
+                                    Continue To Payment
+                                    <ArrowRight className="size-4" />
+                                </button>
+                            </div>
+
+                            {/* Footnote */}
+                            <p className="text-center text-[11px] text-gray-5 mt-1">
+                                This amount includes all associated fees and charges
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {step === 2 && (
+                <div className="max-w-2xl mx-auto w-full flex flex-col gap-6">
+                    <div className="rounded-xl border border-border bg-white p-6 flex flex-col gap-6">
+                        <div className="text-center flex flex-col items-center gap-2">
+                            <div className="flex size-14 items-center justify-center rounded-full bg-accent-blue/10 text-accent-blue mb-2">
+                                <QrCode className="size-8" />
+                            </div>
+                            <h3 className="text-title-2 font-bold text-gray-10">Gateway Redirection</h3>
+                            <p className="text-body-2 text-gray-5 max-w-md">
+                                You are about to initiate payment via <span className="font-semibold uppercase text-accent-blue">{selectedMethod}</span>. Please verify the amount and details below before initiating secure gateway.
+                            </p>
+                        </div>
+
+                        <div className="rounded-xl border border-border p-4 bg-surface flex flex-col gap-4">
+                            <div className="flex justify-between border-b border-border/80 pb-3">
+                                <span className="text-body-2 text-gray-5">Selected Gateway</span>
+                                <span className="text-body-2 font-bold text-gray-10 uppercase">{selectedMethod} Gateway</span>
+                            </div>
+                            <div className="flex justify-between border-b border-border/80 pb-3">
+                                <span className="text-body-2 text-gray-5">Subscription Package</span>
+                                <span className="text-body-2 font-semibold text-gray-10">{packageDetails.name}</span>
+                            </div>
+                            <div className="flex justify-between">
+                                <span className="text-body-2 text-gray-5">Payable Amount</span>
+                                <span className="text-body-2 font-bold text-accent-blue">{packageDetails.dueAmount}</span>
+                            </div>
+                        </div>
+
+                        <div className="flex items-center gap-4">
+                            <button 
+                                onClick={handleCancel}
+                                className="flex-1 rounded-md border border-border bg-white py-3 text-button-2 font-semibold text-gray-10 hover:bg-neutral-grey"
+                            >
+                                Back
+                            </button>
+                            <button 
+                                onClick={handleContinue}
+                                className="flex-1 rounded-md bg-gray-10 py-3 text-button-2 font-semibold text-white hover:bg-gray-10/90"
+                            >
+                                Confirm & Pay
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {step === 3 && (
+                <div className="max-w-2xl mx-auto w-full flex flex-col gap-6">
+                    <div className="rounded-xl border border-border bg-white p-8 flex flex-col items-center gap-6 text-center">
+                        <div className="flex size-16 items-center justify-center rounded-full bg-accent-green/10 text-accent-green mb-2">
+                            <CheckCircle2 className="size-10" />
+                        </div>
+                        <div className="flex flex-col gap-2">
+                            <h2 className="text-title-1 font-bold text-gray-10">Payment Successful!</h2>
+                            <p className="text-body-2 text-gray-5">
+                                Thank you for your payment. Your receipt has been generated and your account is up to date.
+                            </p>
+                        </div>
+
+                        {/* Invoice Receipt details */}
+                        <div className="w-full rounded-xl border border-border p-5 bg-surface text-left flex flex-col gap-4">
+                            <div className="flex justify-between border-b border-border/60 pb-3">
+                                <span className="text-body-2 text-gray-5">Receipt Number</span>
+                                <span className="text-body-2 font-mono font-bold text-gray-10">REC-2026-{Math.floor(Math.random() * 900000 + 100000)}</span>
+                            </div>
+                            <div className="flex justify-between border-b border-border/60 pb-3">
+                                <span className="text-body-2 text-gray-5">Payment Method</span>
+                                <span className="text-body-2 font-semibold text-gray-10 uppercase">{selectedMethod}</span>
+                            </div>
+                            <div className="flex justify-between border-b border-border/60 pb-3">
+                                <span className="text-body-2 text-gray-5">Date & Time</span>
+                                <span className="text-body-2 font-semibold text-gray-10">{new Date().toLocaleString()}</span>
+                            </div>
+                            <div className="flex justify-between">
+                                <span className="text-body-2 text-gray-5">Amount Paid</span>
+                                <span className="text-body-2 font-bold text-accent-green">{packageDetails.dueAmount}</span>
+                            </div>
+                        </div>
+
+                        {/* Success Actions */}
+                        <div className="flex flex-col sm:flex-row gap-3 w-full mt-4">
+                            <button 
+                                onClick={() => {
+                                    Swal.fire({
+                                        title: "Downloading Receipt...",
+                                        text: "Your download will start shortly.",
+                                        icon: "success",
+                                        timer: 1500,
+                                        showConfirmButton: false
+                                    });
+                                }}
+                                className="flex-1 rounded-md border border-border bg-white py-3 flex items-center justify-center gap-2 text-button-2 font-semibold text-gray-10 hover:bg-neutral-grey"
+                            >
+                                <Download className="size-4" />
+                                Download Receipt
+                            </button>
+                            <Link 
+                                href="/" 
+                                className="flex-1 bg-accent-blue text-white hover:bg-accent-blue/90 rounded-md py-3 font-semibold text-sm flex items-center justify-center gap-2"
+                            >
+                                <Home className="size-4" />
+                                Back to Home
+                            </Link>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
